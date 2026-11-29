@@ -193,3 +193,13 @@ workflow import, activation, webhook registration, Apps Script deployment,
 live Sheet mutation, production credential change or outbound message was
 performed. The PRs are Draft and must be reviewed and tested in a disposable
 environment before any production decision.
+
+
+## Revalidation — 29 November 2026
+
+The 27 November sections above are a dated source audit; the commit hashes and CI run recorded there are historical snapshot references, not the current PR refs.
+
+- Current selected source PR #3 in `ritarakunova-hub/clawdbot1`: head `a8be0a73ed427f95ff102c81c143a9285942f687`. CI run [#46306432550](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46306432550) passed Node 24/26 after adding an explicit Telegram notification-error branch to workflow 1, a PII-free owner warning, regression assertions and a sandbox fault-injection runbook step. The workflow remains inactive; the sandbox step is documented, not executed.
+- Graph cleanup PR #4 is synchronized to PR #3 head `a8be0a73ed427f95ff102c81c143a9285942f687`; current head `72729917a32259e4f7a555c7838e84c5b61384f8`. CI run [#46306897602](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46306897602) passed Node 24/26, including the all-nodes-reachable-from-trigger assertion. PR #4 remains Draft.
+- The four exports are still source artifacts, not runtime evidence. No sandbox import/E2E, live n8n identity/version/execution check, production credential change or activation has occurred.
+- P0 gates remain: approve consent/privacy wording and add the required checkbox to the public form before intake; provision isolated service accounts and test resources; confirm live n8n identity; agree a spend cap before Outscraper/GigaChat API calls. The audit findings about ambiguous Telegram outcomes remain operational constraints even with the new warning branch.
