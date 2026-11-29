@@ -203,3 +203,13 @@ The 27 November sections above are a dated source audit; the commit hashes and C
 - Graph cleanup PR #4 is synchronized to PR #3 head `a8be0a73ed427f95ff102c81c143a9285942f687`; current head `72729917a32259e4f7a555c7838e84c5b61384f8`. CI run [#46306897602](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46306897602) passed Node 24/26, including the all-nodes-reachable-from-trigger assertion. PR #4 remains Draft.
 - The four exports are still source artifacts, not runtime evidence. No sandbox import/E2E, live n8n identity/version/execution check, production credential change or activation has occurred.
 - P0 gates remain: approve consent/privacy wording and add the required checkbox to the public form before intake; provision isolated service accounts and test resources; confirm live n8n identity; agree a spend cap before Outscraper/GigaChat API calls. The audit findings about ambiguous Telegram outcomes remain operational constraints even with the new warning branch.
+
+
+## Revalidation — 30 November 2026
+
+The 29 November refs above are historical; this revalidation records the current selected-source snapshot.
+
+- PR #3 remains Draft at head `a8be0a73ed427f95ff102c81c143a9285942f687`; CI run [#46306432550](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46306432550) passed Node 24/26.
+- PR #4 remains Draft and mergeable, based on current PR #3. Its current head is `6d2123d19cba91ebcd345ac23245ed82f425fbd6`. Code/test changes at `53e5b04edbca94db3677faa013622d4fc4403241` passed Node 24/26 in [run #46309718896](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46309718896); the final documentation head passed [run #46309947256](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46309947256).
+- PR #4 adds a bounded retry (2 attempts total, 1 second apart) only to read-only Apps Script `getOverdue`/`checkExists` and idempotent `saveApprovalMessage` with the exact same Telegram chat/message IDs. Regression tests assert this allowlist; Telegram send/edit, GigaChat, Outscraper and lead writes are excluded. This is source-level configuration only; sandbox fault-injection and import on the target n8n version are still required.
+- Paid GigaChat/Outscraper calls remain prohibited by the owner. All four exports remain inactive; no runtime state or production configuration changed.
