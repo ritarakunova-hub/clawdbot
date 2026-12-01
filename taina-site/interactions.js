@@ -22,9 +22,9 @@
     const questions = Number(controls.questions.value);
     const minutes = Number(controls.minutes.value);
     const rate = Number(controls.rate.value);
-    const hours = (people * questions * minutes * 21) / 60;
-    const cost = hours * rate;
-    return { people, questions, minutes, rate, hours, cost };
+    const hoursPerMonth = (people * questions * minutes * 21) / 60;
+    const moneyPerMonth = hoursPerMonth * rate;
+    return { people, questions, minutes, rate, hoursPerMonth, moneyPerMonth };
   }
 
   function renderCalculation() {
@@ -47,8 +47,8 @@
       'TAINA — оценка стоимости времени на поиск информации',
       '',
       'Вводные: ' + v.people + ' сотрудников; ' + v.questions + ' вопросов в день на человека; ' + v.minutes + ' минут на ответ; ' + format(v.rate) + ' ₽ за час.',
-      'Оценка времени: ' + format(v.hours) + ' часов в месяц.',
-      'Оценка стоимости этого времени: ' + format(v.cost) + ' ₽ в месяц.',
+      'Оценка времени: ' + format(v.hoursPerMonth) + ' часов в месяц.',
+      'Оценка стоимости этого времени: ' + format(v.moneyPerMonth) + ' ₽ в месяц.',
       '',
       'Модель: 21 рабочий день. Это сценарная оценка текущих затрат времени, не прогноз экономии или окупаемости AI.'
     ].join('\n');
