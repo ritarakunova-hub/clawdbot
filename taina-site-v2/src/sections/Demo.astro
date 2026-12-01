@@ -159,18 +159,13 @@ const { people, questions, minutes, rate } = demo.roi.fields;
 </Section>
 
 <script define:vars={{ scenarios: demo.scenarios }}>
-  // Демонстрация работает только на заранее подготовленных сценариях.
-  // Никаких запросов к серверу или внешней модели не отправляется.
+  // Explicit local mock only. No HTTP requests, API calls or external data.
   const COOLDOWN_MS = 700;
   const refusalScenario = scenarios.find((s) => s.isRefusal) ?? scenarios[scenarios.length - 1];
   const answerScenarios = scenarios.filter((s) => s !== refusalScenario);
 
   function normalize(text) {
-    return text
-      .toLowerCase()
-      .replace(/[^\p{L}\p{N}\s]/gu, '')
-      .replace(/\s+/g, ' ')
-      .trim();
+    return text.toLowerCase().replace(/[^\\p{L}\\p{N}\\s]/gu, '').replace(/\\s+/g, ' ').trim();
   }
 
   function matchScore(input, question) {
@@ -194,10 +189,9 @@ const { people, questions, minutes, rate } = demo.roi.fields;
         best = scenario;
       }
     }
-    if (best) {
-      return { answer: best.answer, sources: [best.tag], found: true };
-    }
-    return { answer: refusalScenario.answer, sources: [], found: false };
+    return best
+      ? { answer: best.answer, sources: [best.tag], found: true }
+      : { answer: refusalScenario.answer, sources: [], found: false };
   }
 
   const form = document.getElementById('demo-chat-form');
