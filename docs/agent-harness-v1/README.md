@@ -131,3 +131,8 @@ The latest selected source is clawdbot1 PR #4 head `9074bf0644cf8881168c18840495
 Workflow 3 is inactive and fail-closed: `enablePaidApis=false`; its `gigachatScope` default is `CHOOSE_SCOPE`, and an allowlist validator stops the path before Outscraper until the owner sets an account-appropriate documented scope. The Outscraper endpoint was aligned to its current official documentation without a live call. **Paid API calls remain prohibited.** No workflows were imported or activated.
 
 The Harness is still architecture/schema/documentation only. The Task Router, Registry, Tool Gateway, runtime contract validation, live n8n mapping, and sandbox pilot have not been implemented or verified. Keep runtime work deferred until P0 workflow acceptance and test infrastructure are complete.
+
+
+## n8n source revalidation — 1 December 2026
+
+The latest selected `clawdbot1` PR #4 test head is `4a0144a686488027e33e82de2a81484585b53f22` (workflow alert change `f044083b71401a23363b939e985121b8bf85f958`). Node 24/26 Actions [#46712652201](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46712652201) passed. Workflow 3's failure alerts no longer forward raw provider errors to Telegram; tests assert this. All four exports remain inactive; no live runtime, paid API, or sandbox E2E is verified. Full detail: [latest n8n workflow audit](./N8N-WORKFLOW-AUDIT-2026-11-27.md).
