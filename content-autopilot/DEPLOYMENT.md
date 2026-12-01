@@ -30,7 +30,7 @@ Set these only in the Amvera secret/environment-variable settings. Never commit 
 | INTERNAL_API_SECRET | Yes | Separate random bearer secret for /check/now |
 | TIMEZONE | No | Defaults to Europe/Moscow |
 | CRON_SCHEDULE | No | Defaults to 0 9 * * * |
-| PENDING_FILE | Set by image | Defaults to /data/pending.json |
+| PERSISTENT_DATA_DIR | Set by image | Persistent volume root, `/data` |\n| PENDING_FILE | Set by image | Defaults to /data/pending.json |
 | PORT | Set by image | Defaults to 3000 |
 
 No VK or Telegram channel token is needed here. SMMplanner owns the social-channel connections and publication schedule.
@@ -39,11 +39,11 @@ No VK or Telegram channel token is needed here. SMMplanner owns the social-chann
 
 1. Build and start the application in Amvera.
 2. Confirm `GET /health` returns HTTP 200 over HTTPS.
-3. Confirm `GET /ready` returns HTTP 200 with `ready: true` and `storageWritable: true`.
+3. Confirm `GET /ready` returns HTTP 200 with `ready: true`, `storageWritable: true` and `persistentStorageDirectoryConfigured: true`. The readiness check rejects `PENDING_FILE` paths outside `PERSISTENT_DATA_DIR`.
 4. Check that the service has exactly one running instance and the `/data` persistent mount is active.
 5. Write the public HTTPS application URL down privately. Do not send it together with secrets.
 
-The Docker image sets `PENDING_FILE=/data/pending.json`. Never point production pending state at the container's ephemeral filesystem.
+The Docker image sets `PERSISTENT_DATA_DIR=/data` and `PENDING_FILE=/data/pending.json`. Keep the state file inside this mount; readiness fails closed when the configured path is outside it. Never point production pending state at the container's ephemeral filesystem.
 
 ## Configure Telegram webhook
 
