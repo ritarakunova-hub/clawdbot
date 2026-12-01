@@ -149,7 +149,8 @@
     <nav class="navlinks" aria-label="Основная навигация">
       <a href="#products">Продукты</a>
       <a href="#solutions">Для бизнеса</a>
-      <a href="#approach">Подход</a>
+      <a href="#calculator">Калькулятор</a>
+      <a href="#demo">Демо</a>
       <a href="#consulting">Консультация</a>
     </nav>
     <a class="btn small" href="https://vk.ru/tainastudio" target="_blank" rel="noopener noreferrer">Связаться ↗</a>
@@ -252,7 +253,54 @@
     </div>
   </section>
 
-  <section class="section" id="approach">
+ 
+  <section class="section" id="calculator">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Интерактивный расчёт</p>
+        <h2 class="serif">Сколько времени уходит на поиск того, что уже есть?</h2>
+        <p class="lead">Оцените масштаб повторяющихся вопросов в своей команде. Меняйте значения — расчёт обновится сразу.</p>
+      </div>
+      <div class="interactive-panel">
+        <div class="diamond-divider" aria-hidden="true"><span></span></div>
+        <div class="calc-grid">
+          <div class="calc-inputs">
+            <div class="calc-field">
+              <label for="calc-people">Сотрудников <output id="calc-people-value" for="calc-people">4</output></label>
+              <input id="calc-people" type="range" min="1" max="30" step="1" value="4">
+            </div>
+            <div class="calc-field">
+              <label for="calc-questions">Вопросов в день на человека <output id="calc-questions-value" for="calc-questions">12</output></label>
+              <input id="calc-questions" type="range" min="1" max="60" step="1" value="12">
+            </div>
+            <div class="calc-field">
+              <label for="calc-minutes">Минут на один ответ <output id="calc-minutes-value" for="calc-minutes">6</output></label>
+              <input id="calc-minutes" type="range" min="1" max="30" step="1" value="6">
+            </div>
+            <div class="calc-field">
+              <label for="calc-rate">Стоимость часа сотрудника, ₽ <output id="calc-rate-value" for="calc-rate">900</output></label>
+              <input id="calc-rate" type="range" min="200" max="4000" step="50" value="900">
+            </div>
+          </div>
+          <div class="calc-result" aria-live="polite">
+            <div>
+              <p class="section-kicker">Оценка за месяц</p>
+              <div class="calc-number"><span id="calc-hours">101</span> <small>часов</small></div>
+              <p class="muted">примерно столько рабочего времени уходит на повторяющийся поиск информации</p>
+            </div>
+            <div>
+              <p class="section-kicker">Стоимость этого времени</p>
+              <div class="calc-number"><span id="calc-money">90 720</span> <small>₽ / месяц</small></div>
+            </div>
+            <button type="button" class="copy-result" id="calc-copy">Скопировать расчёт</button>
+            <p class="copy-status" id="calc-copy-status" role="status"></p>
+          </div>
+        </div>
+        <p class="calc-disclaimer">Модель использует 21 рабочий день в месяце. Это оценка стоимости времени, затрачиваемого на поиск и повторяющиеся вопросы. Она не показывает фактическую экономию, не прогнозирует окупаемость и не обещает, что AI устранит все эти затраты.</p>
+      </div>
+    </div>
+  </section>
+\n  <section class="section" id="approach">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Как мы работаем</p>
@@ -268,7 +316,38 @@
     </div>
   </section>
 
-  <section class="section" id="consulting">
+ 
+  <section class="section" id="demo">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Демонстрация подхода</p>
+        <h2 class="serif">Хороший ассистент не обязан знать всё.</h2>
+        <p class="lead">Он должен находить ответ в согласованных материалах и честно говорить, когда информации недостаточно.</p>
+      </div>
+      <div class="demo-layout">
+        <div class="demo-picker" role="group" aria-label="Выберите демонстрационный сценарий">
+          <button type="button" class="demo-choice" data-demo="0" aria-pressed="true">Как проходит AI-разбор?</button>
+          <button type="button" class="demo-choice" data-demo="1" aria-pressed="false">Что если ответа нет?</button>
+          <button type="button" class="demo-choice" data-demo="2" aria-pressed="false">Что происходит после консультации?</button>
+        </div>
+        <div>
+          <div class="demo-window" aria-live="polite" aria-atomic="true">
+            <div class="demo-window-head"><span>TAINA / DEMO SCENARIO</span><span>MOCK</span></div>
+            <div class="demo-message">
+              <b>Вопрос</b>
+              <span id="demo-question">Что происходит на AI-разборе?</span>
+            </div>
+            <div class="demo-message answer">
+              <b>Пример ответа</b>
+              <span id="demo-answer">Мы выбираем один повторяющийся процесс, разбираем его этапы и фиксируем основные узкие места.</span>
+            </div>
+          </div>
+          <p class="demo-note">Это демонстрация заранее подготовленных сценариев, а не подключённый AI-ассистент и не живой поиск по документам. Реальный пилот проектируется отдельно.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+\n  <section class="section" id="consulting">
     <div class="wrap">
       <div class="offer">
         <div>
@@ -336,5 +415,100 @@
   <div><a href="https://vk.ru/tainastudio" target="_blank" rel="noopener noreferrer">Связаться во VK ↗</a><br>© TAINA · 2026</div>
 </footer>
 <a class="btn mobile-cta" href="https://vk.ru/tainastudio" target="_blank" rel="noopener noreferrer">Обсудить задачу ↗</a>
-</body>
+ 
+<script>
+(() => {
+  const format = (value) => Math.round(value).toLocaleString('ru-RU');
+  const controls = {
+    people: document.getElementById('calc-people'),
+    questions: document.getElementById('calc-questions'),
+    minutes: document.getElementById('calc-minutes'),
+    rate: document.getElementById('calc-rate')
+  };
+  const labels = {
+    people: document.getElementById('calc-people-value'),
+    questions: document.getElementById('calc-questions-value'),
+    minutes: document.getElementById('calc-minutes-value'),
+    rate: document.getElementById('calc-rate-value')
+  };
+  const hoursNode = document.getElementById('calc-hours');
+  const moneyNode = document.getElementById('calc-money');
+  const copyButton = document.getElementById('calc-copy');
+  const copyStatus = document.getElementById('calc-copy-status');
+
+  function getCalculation() {
+    const people = Number(controls.people.value);
+    const questions = Number(controls.questions.value);
+    const minutes = Number(controls.minutes.value);
+    const rate = Number(controls.rate.value);
+    const hours = (people * questions * minutes * 21) / 60;
+    const cost = hours * rate;
+    return { people, questions, minutes, rate, hours, cost };
+  }
+
+  function renderCalculation() {
+    const values = getCalculation();
+    Object.entries(controls).forEach(([key, control]) => {
+      labels[key].textContent = format(Number(control.value));
+    });
+    hoursNode.textContent = format(values.hours);
+    moneyNode.textContent = format(values.cost);
+    return values;
+  }
+
+  Object.values(controls).forEach((control) => {
+    control.addEventListener('input', renderCalculation);
+  });
+
+  copyButton.addEventListener('click', async () => {
+    const v = getCalculation();
+    const text = [
+      'TAINA — оценка стоимости времени на поиск информации',
+      '',
+      'Вводные: ' + v.people + ' сотрудников; ' + v.questions + ' вопросов в день на человека; ' + v.minutes + ' минут на ответ; ' + format(v.rate) + ' ₽ за час.',
+      'Оценка времени: ' + format(v.hours) + ' часов в месяц.',
+      'Оценка стоимости этого времени: ' + format(v.cost) + ' ₽ в месяц.',
+      '',
+      'Модель: 21 рабочий день. Это сценарная оценка текущих затрат времени, не прогноз экономии или окупаемости AI.'
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      copyStatus.textContent = 'Расчёт скопирован.';
+    } catch (error) {
+      copyStatus.textContent = 'Автокопирование недоступно в этом браузере. Выделите значения и скопируйте вручную.';
+    }
+  });
+
+  const demoContent = [
+    {
+      question: 'Что происходит на AI-разборе?',
+      answer: 'Мы выбираем один повторяющийся процесс, разбираем его участников, этапы и источники информации. После встречи вы получаете краткое письменное резюме, основные узкие места и до трёх рекомендаций.'
+    },
+    {
+      question: 'Что если ответа нет в базе?',
+      answer: 'Система должна честно сообщить, что подтверждённой информации не найдено, и передать вопрос человеку. Придумывать ответ нельзя.'
+    },
+    {
+      question: 'Что происходит после консультации?',
+      answer: 'Вы получаете итог по одному процессу и рекомендации. Разработка или внедрение не входят в консультацию: сначала оцениваем, нужны ли они вообще.'
+    }
+  ];
+  const questionNode = document.getElementById('demo-question');
+  const answerNode = document.getElementById('demo-answer');
+  document.querySelectorAll('[data-demo]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const index = Number(button.dataset.demo);
+      const item = demoContent[index];
+      if (!item) return;
+      questionNode.textContent = item.question;
+      answerNode.textContent = item.answer;
+      document.querySelectorAll('[data-demo]').forEach((choice) => {
+        choice.setAttribute('aria-pressed', String(choice === button));
+      });
+    });
+  });
+  renderCalculation();
+})();
+</script>
+\n</body>
 </html>
