@@ -1,19 +1,21 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Демо: интерактивный чат в mock-режиме', () => {
-  test('клик по чипу с известным вопросом показывает настоящий ответ с источником', async ({ page }) => {
+test.describe('Демо: локальный интерактивный макет', () => {
+  test('клик по примеру показывает согласованный текущий оффер', async ({ page }) => {
     await page.goto('/');
     await page.locator('#demo-chat').scrollIntoViewIfNeeded();
 
-    await page.locator('.chip', { hasText: 'Сколько стоит внедрение?' }).click();
-    await expect(page.locator('#demo-chat-input')).toHaveValue('Сколько стоит внедрение?');
+    await page.locator('.chip', { hasText: 'Сколько стоит первый шаг?' }).click();
+    await expect(page.locator('#demo-chat-input')).toHaveValue('Сколько стоит первый шаг?');
 
-    await expect(page.locator('#demo-chat-answer .a')).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator('#demo-chat-answer .a')).not.toHaveClass(/a--refusal/);
-    await expect(page.locator('#demo-chat-answer .tag')).toHaveText('Источник: тарифы TAINA');
+    const answer = page.locator('#demo-chat-answer .a');
+    await expect(answer).toBeVisible({ timeout: 15_000 });
+    await expect(answer).not.toHaveClass(/a--refusal/);
+    await expect(answer).toContainText('5 000 ₽');
+    await expect(page.locator('#demo-chat-answer .tag')).toHaveText('Текущий оффер TAINA');
   });
 
-  test('вопрос вне базы знаний честно отвечает «не нашлось», а не выдумывает', async ({ page }) => {
+  test('вопрос вне локальных примеров получает честный ответ об отсутствии данных', async ({ page }) => {
     await page.goto('/');
     await page.locator('#demo-chat').scrollIntoViewIfNeeded();
 
@@ -22,28 +24,44 @@ test.describe('Демо: интерактивный чат в mock-режиме'
 
     const refusal = page.locator('#demo-chat-answer .a--refusal');
     await expect(refusal).toBeVisible({ timeout: 15_000 });
-    await expect(refusal).toContainText('не выдумает');
+    await expect(refusal).toContainText('такого ответа нет');
   });
 
-  test('весь сценарий проходится с клавиатуры: фокус, Enter, ответ', async ({ page }) => {
+  test('весь сценарий работает с клавиатуры через Enter', async ({ page }) => {
     await page.goto('/');
     await page.locator('#demo-chat').scrollIntoViewIfNeeded();
 
     const input = page.locator('#demo-chat-input');
     await input.focus();
-    await input.fill('В чём разница между пилотом и системой?');
+    await input.fill('Что происходит после разбора?');
     await page.keyboard.press('Enter');
 
-    await expect(page.locator('#demo-chat-answer .a')).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator('#demo-chat-answer .a')).not.toHaveClass(/a--refusal/);
+    const answer = page.locator('#demo-chat-answer .a');
+    await expect(answer).toBeVisible({ timeout: 15_000 });
+    await expect(answer).not.toHaveClass(/a--refusal/);
+    await expect(answer).toContainText('следующий этап');
   });
 
-  test('во время ответа повторная отправка заблокирована (защита от спама)', async ({ page }) => {
+  test('во время демонстрационного ответа повторная отправка блокируется', async ({ page }) => {
     await page.goto('/');
     await page.locator('#demo-chat').scrollIntoViewIfNeeded();
 
-    await page.locator('.chip', { hasText: 'Сколько стоит внедрение?' }).click();
+    await page.locator('.chip', { hasText: 'Сколько стоит первый шаг?' }).click();
     await expect(page.locator('.chat-submit')).toBeDisabled();
     await expect(page.locator('.chat-submit')).toBeEnabled({ timeout: 15_000 });
+  });
+
+  test('демо не отправляет запросы к внешним API', async ({ page }) => {
+    const apiRequests: string[] = [];
+    page.on('request', (request) => {
+      if (/\/api\/|\/\.netlify\/functions\//.test(request.url())) apiRequests.push(request.url());
+    });
+
+    await page.goto('/');
+    await page.locator('#demo-chat').scrollIntoViewIfNeeded();
+    await page.locator('.chip', { hasText: 'Сколько стоит первый шаг?' }).click();
+    await expect(page.locator('#demo-chat-answer .a')).toBeVisible({ timeout: 15_000 });
+
+    expect(apiRequests).toEqual([]);
   });
 });
