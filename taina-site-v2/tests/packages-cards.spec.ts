@@ -5,7 +5,7 @@ test.describe('Пакеты: наклон карточки, светлое пя�
     await page.goto('/');
     await page.locator('#packages-grid').scrollIntoViewIfNeeded();
 
-    const card = page.locator('#packages-grid .card').nth(1);
+    const card = page.locator('#packages-grid .card').nth(0);
     const box = (await card.boundingBox())!;
 
     await page.mouse.move(box.x + box.width * 0.1, box.y + box.height * 0.1, { steps: 5 });
@@ -29,7 +29,7 @@ test.describe('Пакеты: наклон карточки, светлое пя�
     await page.goto('/');
     await page.locator('#packages-grid').scrollIntoViewIfNeeded();
 
-    const card = page.locator('#packages-grid .card').nth(1);
+    const card = page.locator('#packages-grid .card').nth(0);
     const box = (await card.boundingBox())!;
     await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5, { steps: 5 });
 
@@ -38,7 +38,7 @@ test.describe('Пакеты: наклон карточки, светлое пя�
     // transform пишется через requestAnimationFrame (не чаще раза за
     // кадр) — ждём, пока отрисуется, а не читаем синхронно сразу.
     await page.waitForFunction(() => {
-      const el = document.querySelectorAll('#packages-grid .card')[1] as HTMLElement;
+      const el = document.querySelectorAll('#packages-grid .card')[0] as HTMLElement;
       return el.style.transform.includes('scale(0.985)');
     });
 
@@ -51,14 +51,14 @@ test.describe('Пакеты: наклон карточки, светлое пя�
     await page.goto('/');
     await page.locator('#packages-grid').scrollIntoViewIfNeeded();
 
-    const card = page.locator('#packages-grid .card').nth(1);
+    const card = page.locator('#packages-grid .card').nth(0);
     const box = (await card.boundingBox())!;
     await page.mouse.move(box.x + box.width * 0.1, box.y + box.height * 0.1, { steps: 5 });
     await expect(card).toHaveJSProperty('style.transform', '');
 
     await page.mouse.down();
     await page.waitForFunction(() => {
-      const el = document.querySelectorAll('#packages-grid .card')[1] as HTMLElement;
+      const el = document.querySelectorAll('#packages-grid .card')[0] as HTMLElement;
       return el.style.transform.length > 0;
     });
     const pressed = await card.evaluate((el) => el.style.transform);
