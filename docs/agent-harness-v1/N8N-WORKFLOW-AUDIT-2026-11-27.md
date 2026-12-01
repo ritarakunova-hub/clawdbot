@@ -220,8 +220,10 @@ The 29 November refs above are historical; this revalidation records the current
 - Follow-up: PR #4 head `1aca4461722f197c21af838a74d28b67895403cb` also classifies phone numbers entered in the form's shared `contact` field as telephone, with synthetic regression coverage. CI [run #46311741772](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46311741772) passed on Node 24/26. This remains source/CI evidence only; no public intake is enabled.
 
 
-### Current P0 source sync — 1 December 2026
+### Current P0 source sync — 1 December 2026 (latest revalidation)
 
-- Latest clawdbot1 PR #4 head is `038c6f251e13ba9fc16efdb0b9c5a09bdecc7134`; its Node 24/26 Actions run [#46635855821](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46635855821) passed.
-- Workflow-3 now exposes `enablePaidApis=false` by default. A guard routes to Outscraper only when the value is exactly boolean `true`; the false output has no downstream node, and tests assert there is no bypass route into Outscraper. GigaChat OAuth/completion remain downstream of that paid-source branch.
-- The current export still has `active: false`. This gate is static source protection and does not prove target n8n behavior, external connectivity, or a sandbox E2E. Do not enable the flag or make live calls without separate owner approval and a cost cap.
+- Latest clawdbot1 PR #4 head is `8629c0cc2ff8ef88524c4b1cdf4891df6c23fefc`, based on PR #3 head `a8be0a73ed427f95ff102c81c143a9285942f687`. Node 24/26 Actions run [#46695249658](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46695249658) passed. The existing `approval-security.test.js` also passed locally against an exact snapshot of that head (Node v24.18.0). Both are source/mock evidence, not n8n runtime acceptance.
+- Workflow 3 keeps `enablePaidApis=false`. A new `gigachatScope=CHOOSE_SCOPE` parameter and allowlist validator (`GIGACHAT_API_PERS`, `GIGACHAT_API_B2B`, `GIGACHAT_API_CORP`) sit between the explicit paid opt-in gate and Outscraper. Placeholder or invalid scope fails closed before the first paid request. OAuth reads the selected scope from configuration.
+- The Outscraper node now uses the documented Google Maps Search GET endpoint with query/limit and `async=false`; the current export and manual runbook reflect that contract. Documentation was checked, but no account-specific credential, billing behavior, or live response was tested. GigaChat scope remains unconfirmed.
+- **No paid APIs were called.** The owner instruction remains to avoid paid API execution. All four exports remain `active: false`; there was no import, activation, webhook registration, credential mutation, Sheet write or outbound message.
+- Test runtime availability and sandbox E2E are still unverified. Keep the four workflows inactive until isolated test services are supplied and the required synthetic scenarios are completed.
