@@ -10,23 +10,36 @@ const REQUIRED_SETTINGS = [
   'PENDING_FILE',
 ];
 
+function isWithinDirectory(directory, filePath) {
+  const relative = path.relative(path.resolve(directory), path.resolve(filePath));
+  return relative === '' ||
+    (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative));
+}
+
 function getReadiness(env = process.env) {
   const missing = REQUIRED_SETTINGS.filter((name) => !String(env[name] || '').trim());
   const invalid = [];
   const approverId = String(env.TELEGRAM_APPROVER_ID || '').trim();
-  if (approverId && (!/^[1-9]\d*$/.test(approverId) || !Number.isSafeInteger(Number(approverId)))) {
+  if (approverId && (!/^[1-9]\\d*$/.test(approverId) || !Number.isSafeInteger(Number(approverId)))) {
     invalid.push('TELEGRAM_APPROVER_ID');
   }
 
   const chatId = String(env.TELEGRAM_CHAT_ID || '').trim();
-  if (chatId && (!/^[1-9]\d*$/.test(chatId) || !Number.isSafeInteger(Number(chatId)))) {
+  if (chatId && (!/^[1-9]\\d*$/.test(chatId) || !Number.isSafeInteger(Number(chatId)))) {
     invalid.push('TELEGRAM_CHAT_ID');
+  }
+
+  const persistentDirectory = String(env.PERSISTENT_DATA_DIR || '').trim();
+  const configuredPendingPath = String(env.PENDING_FILE || '').trim();
+  if (persistentDirectory && configuredPendingPath &&
+      !isWithinDirectory(persistentDirectory, configuredPendingPath)) {
+    invalid.push('PENDING_FILE');
   }
 
   let storageWritable = false;
   let storageProbeDirectory = null;
   try {
-    const pendingPath = env.PENDING_FILE ? path.resolve(env.PENDING_FILE) : null;
+    const pendingPath = configuredPendingPath ? path.resolve(configuredPendingPath) : null;
     if (pendingPath) {
       const parent = path.dirname(pendingPath);
       fs.mkdirSync(parent, { recursive: true });
@@ -55,9 +68,10 @@ function getReadiness(env = process.env) {
     missing,
     invalid,
     storageWritable,
+    persistentStorageDirectoryConfigured: Boolean(persistentDirectory),
     publisher: 'SMMplanner',
     directPublishing: false,
   };
 }
 
-module.exports = { getReadiness, REQUIRED_SETTINGS };
+module.exports = { getReadiness, REQUIRED_SETTINGS, isWithinDirectory };
