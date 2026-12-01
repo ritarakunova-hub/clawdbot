@@ -30,3 +30,11 @@
 
 ## Решения, требующие отдельного разрешения
 Merge с публикацией, production deploy, Netlify project/domain/DNS binding, production credentials/webhook, реальные сообщения/публикация и платные API.
+
+
+## Повторная проверка документационных head’ов — 1 декабря 2026
+
+- Сайт: ветка содержит отчётные документы на head `43e04496fb03f5d0ea9e91a3213c96ee27d56f50`; Actions [#46717355523](https://github.com/ritarakunova-hub/clawdbot/actions/runs/46717355523) — success. Предыдущий функциональный source SHA и Netlify gates указаны выше.
+- SMM: `DEPLOYMENT.md` обновлён на head `e517f68e2ba9d3739cac99e9fe1866c77b11c57e`; Actions [#46717419455](https://github.com/ritarakunova-hub/clawdbot/actions/runs/46717419455) — success, включая unit/safety, audit и Docker smoke.
+- Knowledge Map: release checklist обновлён на docs-only head `d894a75711954ca034a1634a65cd2773c3d5d18b`; последний полный validate CI для исходников — [#46310540802](https://github.com/ritarakunova-hub/taina-knowledge-map/actions/runs/46310540802) на code head `669b74b7e46e4cbc5d27244f0ab9095899abaefe`; новый документационный коммит код и workflow не менял.
+- Дополнительная ручная проверка Knowledge Map в чистом профиле: onboarding, стартовая synthetic карта и сохранение прошли; консольных ошибок/предупреждений не было. Desktop first screen проверен; ширина 390 px и экспорт в этой сессии вручную не проверены. Удаление тестовой карты было отменено на системном подтверждении удаления.
