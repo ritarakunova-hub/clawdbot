@@ -20,6 +20,7 @@ const { isInternalRequestAuthorized, isTelegramWebhookAuthorized, isTelegramOwne
 const { getPendingDecision } = require('../src/schedule');
 const { getReadiness } = require('../src/preflight');
 const { startApprovedAction } = require('../src/callback');
+const { notifyCancellation } = require('../src/cancellation');
 const {
   beginHandoff,
   completeHandoff,
@@ -354,7 +355,51 @@ async function main() {
     console.log('OK: Telegram button acknowledgement does not block the handoff action');
   }
 
-  // 13. Pending state is written atomically and read back.
+  // 13. Cancellation remains committed when Telegram UI updates fail.
+  {
+    const events = [];
+    const errors = [];
+    const result = await notifyCancellation({
+      postId: '2026-12-02',
+      telegramChatId: '123456789',
+      telegramMessageId: 88,
+    }, {
+      removeDraftButtons: async () => {
+        events.push('remove-buttons');
+        throw new Error('editMessageReplyMarkup unavailable');
+      },
+      sendPlainMessage: async (message) => {
+        events.push('send-status');
+        assert.ok(message.includes('2026-12-02'));
+        assert.ok(message.includes('отменён'));
+      },
+    }, { error: (...args) => errors.push(args) });
+
+    assert.deepEqual(events, ['remove-buttons', 'send-status']);
+    assert.equal(result.buttonsRemoved, false);
+    assert.equal(result.notificationSent, true);
+    assert.equal(errors.length, 1);
+
+    let sendAttempts = 0;
+    const failedNotice = await notifyCancellation({
+      postId: '2026-12-02',
+      telegramChatId: '123456789',
+      telegramMessageId: 88,
+    }, {
+      removeDraftButtons: async () => {},
+      sendPlainMessage: async () => {
+        sendAttempts += 1;
+        throw new Error('Telegram outcome unknown');
+      },
+    }, { error: () => {} });
+
+    assert.equal(failedNotice.buttonsRemoved, true);
+    assert.equal(failedNotice.notificationSent, false);
+    assert.equal(sendAttempts, 1, 'ambiguous Telegram status notice must not be retried');
+    console.log('OK: cancellation state is not confused with best-effort Telegram UI notification');
+  }
+
+  // 14. Pending state is written atomically and read back.
   {
     clearPending();
     const pending = {
@@ -369,7 +414,7 @@ async function main() {
     console.log('OK: pending state is persisted and cleared');
   }
 
-  // 14. Timezone helper returns an ISO date.
+  // 15. Timezone helper returns an ISO date.
   {
     assert.match(todayInTimezone('Europe/Moscow'), /^\d{4}-\d{2}-\d{2}$/);
     console.log('OK: timezone helper returns YYYY-MM-DD');
