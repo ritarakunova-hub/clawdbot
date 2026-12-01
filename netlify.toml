@@ -1,0 +1,7 @@
+# Netlify configuration for the current TAINA static site.
+# The site lives in /taina-site (not the retired /taina-site-v2 directory).
+# Keep this configuration repository-scoped; do not change domains or production settings.
+
+[build]
+  base = "taina-site"
+  publish = "."
