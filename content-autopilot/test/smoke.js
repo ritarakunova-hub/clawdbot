@@ -54,6 +54,7 @@ async function main() {
       TELEGRAM_CHAT_ID: '123456789',
       TELEGRAM_APPROVER_ID: '987654321',
       TELEGRAM_BOT_TOKEN: 'test-telegram-token',
+      PERSISTENT_DATA_DIR: path.dirname(pendingFile),
       PENDING_FILE: pendingFile,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
