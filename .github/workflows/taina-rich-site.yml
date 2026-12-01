@@ -35,6 +35,38 @@ jobs:
           cache-dependency-path: taina-site-v2/package-lock.json
       - name: Install
         run: npm ci
+      - name: Dependency security report
+        run: |
+          npm audit --json > /tmp/taina-audit-all.json || true
+          npm audit --omit=dev --json > /tmp/taina-audit-production.json || true
+          node <<'NODE'
+          const fs = require('node:fs');
+          for (const [label, path] of [
+            ['all dependencies', '/tmp/taina-audit-all.json'],
+            ['production dependencies', '/tmp/taina-audit-production.json'],
+          ]) {
+            let report = {};
+            try {
+              report = JSON.parse(fs.readFileSync(path, 'utf8'));
+            } catch {
+              console.log(label + ': audit report unavailable');
+              continue;
+            }
+            console.log(label + ':', JSON.stringify(report.metadata?.vulnerabilities ?? {}));
+            for (const [name, issue] of Object.entries(report.vulnerabilities ?? {})) {
+              const advisories = (issue.via ?? [])
+                .filter((entry) => typeof entry === 'object')
+                .map(({ title, url, range }) => ({ title, url, range }));
+              console.log(JSON.stringify({
+                name,
+                severity: issue.severity,
+                range: issue.range,
+                fixAvailable: issue.fixAvailable,
+                advisories,
+              }));
+            }
+          }
+          NODE
       - name: Astro build
         run: npm run build
       - name: Type and Astro checks
