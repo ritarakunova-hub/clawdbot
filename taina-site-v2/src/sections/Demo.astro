@@ -33,8 +33,7 @@ const { people, questions, minutes, rate } = demo.roi.fields;
     <div class="block" data-reveal>
       <h3 class="block-title">Попробуйте сами</h3>
       <p class="lede measure">
-        Это упрощённое демо на нескольких готовых примерах — ваши данные не нужны. Задайте свой
-        вопрос или возьмите готовый.
+        Выберите один из демонстрационных вопросов. Ответы подготовлены заранее и показывают принцип поведения, а не работу подключённой модели.
       </p>
 
       <div class="chat" id="demo-chat">
@@ -59,7 +58,7 @@ const { people, questions, minutes, rate } = demo.roi.fields;
               ))
             }
           </div>
-        </form>
+        </div>
 
         <div class="chat-stage" aria-hidden="true">
           <svg class="chat-diamond" id="demo-chat-diamond" viewBox="0 0 40 60">
@@ -160,14 +159,9 @@ const { people, questions, minutes, rate } = demo.roi.fields;
 </Section>
 
 <script define:vars={{ scenarios: demo.scenarios }}>
-  // --- Демо-чат: контракт POST /api/ask {question} → {answer, sources[], found}.
-  // Пока нет адреса вебхука n8n — функции /api/ask не существует, запрос
-  // падает мгновенно (или по таймауту), и чат сам переключается в
-  // mock-режим на записанных ответах ниже. Когда бэкенд появится —
-  // достаточно будет добавить Netlify Function по этому пути, менять
-  // фронтенд не придётся.
-  const REQUEST_TIMEOUT_MS = 12_000;
-  const COOLDOWN_MS = 1_500;
+  // Демонстрация работает только на заранее подготовленных сценариях.
+  // Никаких запросов к серверу или внешней модели не отправляется.
+  const COOLDOWN_MS = 700;
   const refusalScenario = scenarios.find((s) => s.isRefusal) ?? scenarios[scenarios.length - 1];
   const answerScenarios = scenarios.filter((s) => s !== refusalScenario);
 
@@ -204,36 +198,6 @@ const { people, questions, minutes, rate } = demo.roi.fields;
       return { answer: best.answer, sources: [best.tag], found: true };
     }
     return { answer: refusalScenario.answer, sources: [], found: false };
-  }
-
-  async function askBackend(question, signal) {
-    const res = await fetch('/api/ask', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question }),
-      signal,
-    });
-    if (!res.ok) throw new Error(`статус ${res.status}`);
-    const data = await res.json();
-    if (typeof data.answer !== 'string' || typeof data.found !== 'boolean') {
-      throw new Error('неожиданный формат ответа');
-    }
-    return data;
-  }
-
-  async function askWithRetry(question) {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-      try {
-        const data = await askBackend(question, controller.signal);
-        clearTimeout(timer);
-        return data;
-      } catch {
-        clearTimeout(timer);
-      }
-    }
-    return null;
   }
 
   const form = document.getElementById('demo-chat-form');
@@ -274,8 +238,7 @@ const { people, questions, minutes, rate } = demo.roi.fields;
     diamond.classList.add('is-thinking');
     answerBox.innerHTML = '<p class="chat-status">Ищу в базе знаний…</p>';
 
-    const remote = await askWithRetry(question);
-    const result = remote ?? mockAsk(question);
+    const result = mockAsk(question);
 
     diamond.classList.remove('is-thinking');
     beam.classList.remove('is-returning');
@@ -304,10 +267,7 @@ const { people, questions, minutes, rate } = demo.roi.fields;
 
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (busy) {
-      answerBox.innerHTML = '<p class="chat-status">Уже ищу ответ — секунду…</p>';
-      return;
-    }
+    if (busy) return;
     ask(input.value);
   });
 
@@ -361,7 +321,7 @@ const { people, questions, minutes, rate } = demo.roi.fields;
       `Расчёт стоимости поиска информации (TAINA Studio)\n\n` +
       `Вводные: ${people} сотрудников, ${questions} вопросов/день на человека, ${minutes} мин на ответ, ${fmt(rate)} ₽/час\n\n` +
       `Сейчас уходит: ${fmt(hoursPerMonth)} часов в месяц (≈ ${fmt(moneyPerMonth)} ₽/месяц)\n\n` +
-      `AI-пилот — 70 000 ₽, AI-разбор (если нужен предварительный анализ) — 15 000 ₽\n` +
+      `AI-пилот — , AI-разбор (если нужен предварительный анализ) — \n` +
       `taina.studio`;
     navigator.clipboard
       .writeText(text)
