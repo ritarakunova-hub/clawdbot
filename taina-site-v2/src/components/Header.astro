@@ -2,42 +2,66 @@
 import Button from './Button.astro';
 
 const navLinks = [
-  { href: '#demo', label: 'Демо' },
-  { href: '#packages', label: 'Пакеты' },
-  // Раньше вела на #territories — там эйебрау назывался «О нас» и
-  // перекрывался по смыслу с настоящей секцией «О TAINA» (id="about",
-  // About.astro) ниже по странице. Теперь ссылка ведёт на неё саму.
-  { href: '#about', label: 'О нас' },
+  { href: '#problem', label: 'Задача' },
+  { href: '#territories', label: 'Направления' },
+  { href: '#demo', label: 'Демо и калькулятор' },
+  { href: '#packages', label: 'Решения' },
 ];
 ---
 
 <header class="header" id="site-header">
-  <a class="brand" href="#top" aria-label="TAINA STUDIO — на главную">
+  <a class="brand" href="#top" aria-label="TAINA — на главную">
     <svg viewBox="0 0 40 60" aria-hidden="true" focusable="false">
       <polygon points="20,0 38,30 2,30" fill="var(--color-ruby)"></polygon>
       <polygon points="38,30 20,60 2,30" fill="var(--color-crimson)"></polygon>
     </svg>
-    <span>Taina Studio</span>
+    <span>TAINA</span>
   </a>
-  <nav class="nav" aria-label="Разделы">
+
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+    <span class="menu-icon" aria-hidden="true"></span>
+    <span class="sr-only">Открыть меню</span>
+  </button>
+
+  <nav class="nav" id="primary-nav" aria-label="Разделы">
     {navLinks.map((link) => <a href={link.href}>{link.label}</a>)}
   </nav>
+
   <Button href="#packages" variant="outline" size="sm">AI-разбор · 5 000 ₽</Button>
 </header>
 
 <script>
-  // Шапка прозрачная, пока за ней виден хиро (сцена на весь экран),
-  // и возвращает свой обычный фон, как только хиро уходит из вида.
-  // IntersectionObserver вместо чтения scrollY в цикле — дешевле и не
-  // конфликтует с общим циклом сцены (loop.ts).
   const header = document.getElementById('site-header');
   const hero = document.getElementById('hero');
+  const toggle = header?.querySelector<HTMLButtonElement>('.menu-toggle');
+  const nav = header?.querySelector<HTMLElement>('#primary-nav');
+
   if (header && hero && 'IntersectionObserver' in window) {
     new IntersectionObserver(
       ([entry]) => header.classList.toggle('header--over-hero', entry.isIntersecting),
       { threshold: 0 },
     ).observe(hero);
   }
+
+  function closeMenu() {
+    toggle?.setAttribute('aria-expanded', 'false');
+    nav?.classList.remove('nav--open');
+    toggle?.querySelector('.sr-only')?.replaceChildren(document.createTextNode('Открыть меню'));
+  }
+
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    nav?.classList.toggle('nav--open', open);
+    toggle.querySelector('.sr-only')?.replaceChildren(
+      document.createTextNode(open ? 'Закрыть меню' : 'Открыть меню'),
+    );
+  });
+
+  nav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+  addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMenu();
+  });
 </script>
 
 <style>
@@ -50,20 +74,15 @@ const navLinks = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-6);
-    padding: calc(var(--space-5) + env(safe-area-inset-top, 0px)) calc(clamp(20px, 4vw, 56px) + env(safe-area-inset-right, 0px))
-      var(--space-5) calc(clamp(20px, 4vw, 56px) + env(safe-area-inset-left, 0px));
-    background: color-mix(in srgb, var(--color-bg) 85%, transparent);
-    backdrop-filter: blur(6px);
+    gap: var(--space-4);
+    padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) calc(clamp(16px, 4vw, 56px) + env(safe-area-inset-right, 0px))
+      var(--space-4) calc(clamp(16px, 4vw, 56px) + env(safe-area-inset-left, 0px));
+    background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+    backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--color-line);
-    transition:
-      background var(--duration-response) var(--ease-out),
-      border-color var(--duration-response) var(--ease-out);
+    transition: background var(--duration-response) var(--ease-out), border-color var(--duration-response) var(--ease-out);
   }
 
-  /* Пока за шапкой виден хиро (сцена на весь экран, см. Hero.astro) —
-     шапка прозрачная, как в reference/taina-hero.html. Ниже по странице
-     (класс снимается) — обычный сплошной фон. */
   .header--over-hero {
     background: transparent;
     backdrop-filter: none;
@@ -71,45 +90,63 @@ const navLinks = [
   }
 
   .brand {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: var(--space-3);
     font-family: var(--font-serif);
     font-weight: 600;
     font-size: 1.15rem;
-    letter-spacing: 0.26em;
+    letter-spacing: .22em;
     text-transform: uppercase;
     color: var(--color-gold);
   }
+  .brand svg { width: 11px; height: 17px; flex: none; }
+  .nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 30px); font-size: var(--text-sm); color: var(--color-sand); }
+  .nav a { min-height: 44px; display: inline-flex; align-items: center; }
+  .nav a:hover { color: var(--color-ivory); }
 
-  .brand svg {
-    width: 11px;
-    height: 17px;
-    flex: none;
-  }
-
-  .nav {
-    display: flex;
-    gap: clamp(18px, 2.4vw, 36px);
-    font-size: var(--text-sm);
-    color: var(--color-sand);
-  }
-
-  .nav a {
-    /* ≥44px — минимальная зона нажатия (CLAUDE.md, Этап 13). */
+  .menu-toggle {
+    display: none;
+    min-width: 44px;
     min-height: 44px;
-    display: inline-flex;
     align-items: center;
-    transition: color var(--duration-response) var(--ease-out);
-  }
-
-  .nav a:hover {
+    justify-content: center;
+    border: 1px solid var(--color-line);
+    border-radius: 50%;
+    background: color-mix(in srgb,var(--color-bg) 90%,transparent);
     color: var(--color-ivory);
   }
+  .menu-icon,.menu-icon::before,.menu-icon::after {
+    width: 18px;
+    height: 1px;
+    display: block;
+    background: currentColor;
+    content: "";
+    position: relative;
+  }
+  .menu-icon::before { position:absolute; top:-6px; }
+  .menu-icon::after { position:absolute; top:6px; }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 
-  @media (max-width: 860px) {
+  @media (max-width: 900px) {
+    .menu-toggle { display: inline-flex; order: 3; }
+    .header > :global(.btn) { order: 2; }
+    .brand { order: 1; }
     .nav {
       display: none;
+      position: absolute;
+      top: calc(100% + 1px);
+      left: 0;
+      right: 0;
+      padding: 12px 20px 20px;
+      background: rgba(10,10,11,.97);
+      border-bottom: 1px solid var(--color-line);
     }
+    .nav--open { display: grid; gap: 4px; }
+    .nav a { min-height: 48px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header { transition: none; }
   }
 </style>
