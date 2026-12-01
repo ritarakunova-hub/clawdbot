@@ -1,13 +1,8 @@
 ---
 import Section from '@/components/Section.astro';
 import Container from '@/components/Container.astro';
-import { problem, project, reviewApproved } from '@/content/copy';
+import { problem, reviewApproved } from '@/content/copy';
 
-// Конкретная цифра рядом с отзывом — та же, что уже подтверждена в кейсе
-// «Проект» (cells, label «Получили»), не выдумана заново, просто
-// переиспользована: иначе отзыв рядом с чужим кейсом AWS/Orion Health
-// (у которого есть цифра «50 ч/день») выглядит безосновательно слабее.
-const resultCell = project.case.cells.find((cell) => cell.label === 'Получили');
 ---
 
 <Section id="problem" label={problem.problem.eyebrow}>
@@ -71,11 +66,11 @@ const resultCell = project.case.cells.find((cell) => cell.label === 'Получ�
       <p class="quote">{problem.comparison.quote}</p>
 
       {
-        reviewApproved && (
+        reviewApproved && problem.testimonial && (
           <blockquote class="review">
             <p>«{problem.testimonial.quote}»</p>
             <cite>{problem.testimonial.attribution}</cite>
-            {resultCell && <p class="review-stat">{resultCell.text}</p>}
+
           </blockquote>
         )
       }
