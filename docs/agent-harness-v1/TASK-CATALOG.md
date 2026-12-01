@@ -15,7 +15,7 @@
 |---|---|---:|---|---|
 | messages.prepare_draft | Content Autopilot, календарь | Нет, если текст готов | calendar.read, telegram.owner_draft.send | Черновик направляется только владельцу |
 | messages.approve_draft | Telegram callback | Нет | telegram.approval_callback.consume | Проверить user ID, chat ID и точный message_id |
-| messages.smmplanner_handoff | Content Autopilot PR #7 | Нет | telegram.owner_handoff.send | Обязательно до отправки копируемого текста |
+| messages.smmplanner_handoff | Selected Content Autopilot PR #10 | Нет | telegram.owner_handoff.send | Owner approval перед копируемой передачей; SMMplanner only, direct social publishing is a separate denied capability |
 | messages.publish_direct | Content Autopilot PR #6 | Нет | social.publish.direct | Запрещено по умолчанию; отдельное решение владельца и тестовые каналы |
 
 PR #6 и PR #7 — разные действия. Не объединять их в универсальный messages.publish: handoff владельцу не равен публикации в социальных каналах.
@@ -32,8 +32,8 @@ PR #6 и PR #7 — разные действия. Не объединять их
 
 | task_type (candidate) | Источник / сервис | LLM | Capabilities | Approval / policy |
 |---|---|---:|---|---|
-| sales.search_companies | n8n workflow-3, manual + daily 09:00; Outscraper Google Maps | Нет на этапе поиска | web.company_search | Endpoint/schema требуют проверки по account docs; schedule остаётся выключенным до live verification; HTTP timeout 30s |
-| sales.analyze_company | n8n workflow-3, GigaChat | Да, GigaChat | llm.company_analyze | Draft PR #3 валидирует обязательные поля и score; untrusted Outscraper data не считается инструкциями; телефон не передаётся модели; timeout 45s |
+| sales.search_companies | n8n workflow-3, manual + daily 09:00; Outscraper Google Maps | Нет на этапе поиска | web.company_search | Current docs-only contract: GET `/google-maps-search`, `query`, `limit`, `async=false`; account, key, billing and live response remain unverified. Paid calls are prohibited; `enablePaidApis=false` by default. |
+| sales.analyze_company | n8n workflow-3, GigaChat | Да, GigaChat | llm.company_analyze | Draft PR #3 validates required fields/score; untrusted Outscraper data is not instructions and phone is excluded. `gigachatScope=CHOOSE_SCOPE` now fails closed before Outscraper until owner confirms PERS/B2B/CORP; no paid API call is authorized. |
 | sales.score_lead | n8n workflow-3 + Apps Script | Да | sales.score.calculate | Apps Script принимает только целое 0–100; malformed/missing score не создаёт лид |
 | sales.prepare_outreach | n8n workflow-3 → Telegram card | Да, GigaChat draft fields | llm.outreach_draft, sheets.lead.append, telegram.owner_draft.send | Draft PR #2/#3 валидируют ответы Apps Script, атомарно дедуплицируют компанию/сайт, ограничивают карточку Telegram безопасным бюджетом; ошибки API ведут в alert, внешнее сообщение отправляет человек |
 | sales.approve_lead | n8n workflow-4 callback_query | Нет | telegram.approval_callback.consume, sheets.lead.update, telegram.card.edit | Draft PR #2 проверяет owner ID, private chat, exact message_id и допустимый переход статуса |
@@ -112,3 +112,12 @@ GigaChat можно оставить отдельным Model Adapter candidate;
 - Node.js PR #11/#12 in `clawdbot` are legacy/reference variants, not the
   selected n8n implementation; do not merge/deploy as substitutes.
 - Harness Task Router/handlers are not implemented or registered yet.
+
+
+## 8. Current sprint source sync — 1 December 2026
+
+- Selected message automation for this sprint is [clawdbot PR #10](https://github.com/ritarakunova-hub/clawdbot/pull/10), not historical PR #7. It remains open and mergeable; handoff is owner-approved and SMMplanner remains the only publishing destination. This selection is source/review state, not runtime deployment.
+- The current four-workflow source is [clawdbot1 PR #4](https://github.com/ritarakunova-hub/clawdbot1/pull/4), head `8629c0cc2ff8ef88524c4b1cdf4891df6c23fefc`; Node 24/26 Actions run [#46695249658](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46695249658) passed and the exact-head local VM/mock suite passed.
+- Workflow 3 exposes `enablePaidApis=false` and `gigachatScope=CHOOSE_SCOPE`. A validator accepts only `GIGACHAT_API_PERS`, `GIGACHAT_API_B2B`, or `GIGACHAT_API_CORP` and is placed after the explicit paid opt-in but before Outscraper; the unknown scope therefore stops before a paid request. The workflow export is inactive.
+- Outscraper's request endpoint/shape was aligned to the official documentation, but credentials, account-level billing and live response were not tested. GigaChat scope is still owner input. The owner decision remains **no paid API calls**; do not activate or run either service.
+- Harness remains docs/schema only: no Task Router, Registry, Tool Gateway or runtime schema validator is implemented. No import, deploy, production credential change or activation occurred.
