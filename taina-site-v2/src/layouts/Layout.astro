@@ -52,8 +52,7 @@ const jsonLd = [
     <meta name="theme-color" content="#0a0a0b" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {/* TODO(Этап 14, SEO): сайт ещё черновик — убрать noindex,
-       когда будем готовы к индексации. См. также netlify.toml. */}
+    {/* Candidate preview must not be indexed before final owner review. */}
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
