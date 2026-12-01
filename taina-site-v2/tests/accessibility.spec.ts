@@ -45,19 +45,19 @@ test.describe('Доступность (axe-core)', () => {
     expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
   });
 
-  test('демо-чат с ответом на экране', async ({ page }) => {
+  test('демо-макет с подготовленным ответом на экране', async ({ page }) => {
     await page.goto('/');
     await page.locator('#demo-chat').scrollIntoViewIfNeeded();
-    await page.locator('.chip', { hasText: 'Сколько стоит внедрение?' }).click();
+    await page.locator('.chip', { hasText: 'Сколько стоит первый шаг?' }).click();
     await expect(page.locator('#demo-chat-answer .a')).toBeVisible({ timeout: 15_000 });
     const results = await analyzeSettled(page);
     expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
   });
 
-  test('форма заявки — пустая и с ошибкой валидации', async ({ page }) => {
+  test('контакты: только видимая ссылка на официальное сообщество', async ({ page }) => {
     await page.goto('/');
     await page.locator('#contact').scrollIntoViewIfNeeded();
-    await page.click('#form-submit');
+    await expect(page.locator('#contact a[href="https://vk.ru/tainastudio"]')).toBeVisible();
     const results = await analyzeSettled(page);
     expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
   });
