@@ -1,0 +1,6 @@
+# Netlify configuration for the current TAINA static site.
+# Current source is /taina-site, not the retired /taina-site-v2.
+
+[build]
+  base = "taina-site"
+  publish = "."
