@@ -11,6 +11,7 @@ on:
       - "restore/taina-rich-visual-site"
     paths:
       - "taina-site-v2/**"
+      - "netlify.toml"
       - ".github/workflows/taina-rich-site.yml"
 
 concurrency:
@@ -18,7 +19,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   verify:
@@ -39,19 +40,6 @@ jobs:
           cache-dependency-path: taina-site-v2/package-lock.json
       - name: Install
         run: npm ci
-      - name: Apply semver-compatible security fixes
-        run: npm audit fix
-      - name: Commit patched lockfile
-        run: |
-          if [ -n "$(git status --porcelain -- package-lock.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "fix(deps): apply semver-compatible security updates"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          else
-            echo "No package-lock changes required."
-          fi
       - name: Dependency audit gate
         run: |
           npm audit
