@@ -221,8 +221,9 @@ async function main() {
 
   // 7. Date lookup and invalid calendar entries.
   {
-    const post = getPostForDate('2026-11-20');
+    const post = getPostForDate('2026-12-01');
     assert.ok(post && post.type === 'full');
+    assert.equal(getPostForDate('2026-11-20'), null, 'historical posts must never be selected as new drafts');
     assert.equal(getPostForDate('2026-11-22'), null);
     assert.throws(() => validatePosts([
       { date: '2026-11-20', type: 'topic', title: 'A', rubric: 'B' },
