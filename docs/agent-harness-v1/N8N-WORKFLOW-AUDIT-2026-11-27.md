@@ -218,3 +218,10 @@ The 29 November refs above are historical; this revalidation records the current
 - Follow-up on 30 November: PR #4 head `1aca4461722f197c21af838a74d28b67895403cb` adds a synthetic Apps Script regression for the current nested Netlify `payload.data.contact` shape, Telegram username mapping, root `created_at`, deterministic hash fallback ID and exact-event deduplication. Node 24/26 CI passed in [run #46311370419](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46311370419). This is not a live form or sandbox E2E; consent and paid API gates remain unchanged.
 
 - Follow-up: PR #4 head `1aca4461722f197c21af838a74d28b67895403cb` also classifies phone numbers entered in the form's shared `contact` field as telephone, with synthetic regression coverage. CI [run #46311741772](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46311741772) passed on Node 24/26. This remains source/CI evidence only; no public intake is enabled.
+
+
+### Current P0 source sync — 1 December 2026
+
+- Latest clawdbot1 PR #4 head is `038c6f251e13ba9fc16efdb0b9c5a09bdecc7134`; its Node 24/26 Actions run [#46635855821](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46635855821) passed.
+- Workflow-3 now exposes `enablePaidApis=false` by default. A guard routes to Outscraper only when the value is exactly boolean `true`; the false output has no downstream node, and tests assert there is no bypass route into Outscraper. GigaChat OAuth/completion remain downstream of that paid-source branch.
+- The current export still has `active: false`. This gate is static source protection and does not prove target n8n behavior, external connectivity, or a sandbox E2E. Do not enable the flag or make live calls without separate owner approval and a cost cap.
