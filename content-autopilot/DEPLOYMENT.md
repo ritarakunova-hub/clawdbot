@@ -89,3 +89,18 @@ npm test
 ```
 
 No social-channel publication, production webhook registration, or real external integration test is performed by a code merge alone.
+
+
+## Rollback and state recovery
+
+Use these steps only for a separately approved sandbox. A production rollout still requires a separate owner decision.
+
+1. Record the deployed image/revision and the time of the issue. Stop the sandbox app so the cron cannot start another draft. Do not remove the persistent volume.
+2. Before changing the app version, preserve a copy of `/data/pending.json` using the hosting platform's supported backup method. Keep the original unchanged; do not edit the file by hand.
+3. Check the sandbox owner's private Telegram chat for every operation that was sending when the app stopped. Treat `creating_draft`, `handoff_dispatching`, and `topic_reminder_dispatching` as ambiguous until the chat confirms the outcome. The app converts interrupted operations to `needs_review`; do not retry them blindly.
+4. If the application image is faulty, restore the last known-good image/revision while keeping the same persistent `/data` volume. Do not restore an older state file over newer state unless the owner has reviewed the resulting lost updates and duplicate-send risk.
+5. Start exactly one instance. Confirm `GET /health` and `GET /ready` return 200 and `storageWritable: true`. Inspect pending records and confirm no draft or handoff was replayed.
+6. If the state file is missing or invalid, stop the app and preserve the damaged copy for diagnosis. Restore only a verified backup to a separate sandbox copy first; verify the records and health checks before replacing the active sandbox state.
+7. Record the restored revision, backup timestamp, health/readiness result, and any `needs_review` records. Resolve each ambiguous delivery only after checking Telegram manually.
+
+Never delete the only copy of pending state, clear `needs_review` to force a send, or change a production webhook as part of this procedure. If the hosting platform cannot provide a verified persistent-volume backup, treat recovery as blocked and do not use the service for live handoffs.
