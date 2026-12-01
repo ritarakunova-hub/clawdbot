@@ -37,7 +37,7 @@ const { people, questions, minutes, rate } = demo.roi.fields;
       </p>
 
       <div class="chat" id="demo-chat">
-        <div class="chat-form" id="demo-chat-form">
+        <form class="chat-form" id="demo-chat-form">
           <label class="chat-label" for="demo-chat-input">Ваш вопрос</label>
           <div class="chat-row">
             <input
@@ -46,7 +46,7 @@ const { people, questions, minutes, rate } = demo.roi.fields;
               autocomplete="off"
               placeholder="Например: что происходит после AI-разбора?"
             />
-            <button class="chat-submit" type="button" id="demo-chat-submit">Спросить</button>
+            <button class="chat-submit" type="submit" id="demo-chat-submit">Спросить</button>
           </div>
           <div class="chat-chips" role="group" aria-label="Примеры вопросов">
             {
@@ -57,7 +57,7 @@ const { people, questions, minutes, rate } = demo.roi.fields;
               ))
             }
           </div>
-        </div>
+        </form>
 
         <div class="chat-stage" aria-hidden="true">
           <svg class="chat-diamond" id="demo-chat-diamond" viewBox="0 0 40 60">
@@ -157,14 +157,14 @@ const { people, questions, minutes, rate } = demo.roi.fields;
   </Container>
 </Section>
 
-<script define:vars={{ scenarios: demo.scenarios }}>
+<script define:vars={{ scenarios: demo.scenarios, copiedMessage: demo.roi.copiedMessage, copyFailMessage: demo.roi.copyFailMessage }}>
   // Explicit local mock only. No HTTP requests, API calls or external data.
   const COOLDOWN_MS = 700;
   const refusalScenario = scenarios.find((s) => s.isRefusal) ?? scenarios[scenarios.length - 1];
   const answerScenarios = scenarios.filter((s) => s !== refusalScenario);
 
   function normalize(text) {
-    return text.toLowerCase().replace(/[^\\p{L}\\p{N}\\s]/gu, '').replace(/\\s+/g, ' ').trim();
+    return text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
   }
 
   function matchScore(input, question) {
@@ -314,8 +314,8 @@ const { people, questions, minutes, rate } = demo.roi.fields;
       `Расчёт стоимости поиска информации (TAINA Studio)\n\n` +
       `Вводные: ${people} сотрудников, ${questions} вопросов/день на человека, ${minutes} мин на ответ, ${fmt(rate)} ₽/час\n\n` +
       `Сейчас уходит: ${fmt(hoursPerMonth)} часов в месяц (≈ ${fmt(moneyPerMonth)} ₽/месяц)\n\n` +
-      `AI-пилот — , AI-разбор (если нужен предварительный анализ) — \n` +
-      `taina.studio`;
+      `Следующий шаг: AI-разбор одного повторяющегося процесса — 5 000 ₽ (около 60 минут, письменное резюме и до трёх рекомендаций).\\n` +
+      `Написать: https://vk.ru/tainastudio`;
     navigator.clipboard
       .writeText(text)
       .then(() => {
