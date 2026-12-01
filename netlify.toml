@@ -1,5 +1,5 @@
-# TAINA Site — Netlify configuration
-# Current static site source is /taina-site, not the retired /taina-site-v2.
+# Netlify configuration for the current TAINA static site.
+# Current source is /taina-site, not the retired /taina-site-v2.
 
 [build]
   base = "taina-site"
