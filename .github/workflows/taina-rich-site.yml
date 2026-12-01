@@ -13,6 +13,10 @@ on:
       - "taina-site-v2/**"
       - ".github/workflows/taina-rich-site.yml"
 
+concurrency:
+  group: taina-rich-site-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
