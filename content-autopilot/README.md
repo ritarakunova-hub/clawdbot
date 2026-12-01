@@ -36,7 +36,7 @@ If SMMplanner provides an official API or a supported import format, a dedicated
 - Approved, cancelled and topic-reminder entries are marked for their calendar date so repeated checks do not create duplicate handoffs.
 - Pending state is written atomically.
 - One app instance is required: the JSON state store has no distributed lock.
-- Production state must live on a persistent writable volume.
+- Production state must live on a persistent writable volume. `/ready` also checks that `PENDING_FILE` is located inside `PERSISTENT_DATA_DIR`; the Docker image sets both under `/data`.
 
 ## Schedule and deployment
 
@@ -55,7 +55,7 @@ See DEPLOYMENT.md for Docker and native Node.js setup.
 | INTERNAL_API_SECRET | Yes | Bearer secret for /check/now |
 | TIMEZONE | No | Defaults to Europe/Moscow |
 | CRON_SCHEDULE | No | Defaults to 0 9 * * * |
-| PENDING_FILE | Yes in production | JSON state file on the persistent volume |
+| PERSISTENT_DATA_DIR | Set by image | Persistent mount root; defaults to `/data` in Docker |\n| PENDING_FILE | Yes in production | JSON state file on the persistent volume |
 | PORT | Platform-defined | HTTP server port |
 
 ## Manual recovery after an ambiguous Telegram result
