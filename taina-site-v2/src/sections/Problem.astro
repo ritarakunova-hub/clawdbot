@@ -66,11 +66,10 @@ import { problem, reviewApproved } from '@/content/copy';
       <p class="quote">{problem.comparison.quote}</p>
 
       {
-        reviewApproved && problem.testimonial && (
+        reviewApproved && problem.testimonial !== null && (
           <blockquote class="review">
             <p>«{problem.testimonial.quote}»</p>
             <cite>{problem.testimonial.attribution}</cite>
-
           </blockquote>
         )
       }
