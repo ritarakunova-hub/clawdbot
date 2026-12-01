@@ -30,7 +30,8 @@ Set these only in the Amvera secret/environment-variable settings. Never commit 
 | INTERNAL_API_SECRET | Yes | Separate random bearer secret for /check/now |
 | TIMEZONE | No | Defaults to Europe/Moscow |
 | CRON_SCHEDULE | No | Defaults to 0 9 * * * |
-| PERSISTENT_DATA_DIR | Set by image | Persistent volume root, `/data` |\n| PENDING_FILE | Set by image | Defaults to /data/pending.json |
+| PERSISTENT_DATA_DIR | Set by image | Persistent volume root, `/data` |
+| PENDING_FILE | Set by image | Defaults to /data/pending.json |
 | PORT | Set by image | Defaults to 3000 |
 
 No VK or Telegram channel token is needed here. SMMplanner owns the social-channel connections and publication schedule.
