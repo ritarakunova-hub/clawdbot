@@ -79,6 +79,7 @@ async function main() {
     assert.equal(readiness.publisher, 'SMMplanner');
     assert.equal(readiness.directPublishing, false);
     assert.equal(readiness.storageWritable, true);
+    assert.equal(readiness.persistentStorageDirectoryConfigured, true);
     assert.ok(!JSON.stringify(readiness).includes('test-telegram-token'));
     console.log('OK: /ready confirms SMMplanner handoff configuration without exposing secrets');
 
