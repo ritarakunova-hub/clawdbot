@@ -57,6 +57,7 @@ PR #9 remains documentation/schema only. The Harness must not run a workflow or 
 
 ## Документы
 
+- [Master Prompt — завершение оставшихся автоматизаций](./REMAINING-AUTOMATIONS-PROMPT.md)
 - [Архитектура](./ARCHITECTURE.md)
 - [Аудит текущих реализаций](./AUDIT-2026-11-26.md)
 - [Аудит четырёх n8n workflow](./N8N-WORKFLOW-AUDIT-2026-11-27.md)
