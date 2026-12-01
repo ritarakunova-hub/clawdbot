@@ -21,4 +21,29 @@ test.describe('Контакт: прозрачный переход в офици
     await page.locator('#packages a[href="#contact"]').click();
     await expect(page.locator('#contact')).toBeInViewport();
   });
+
+  test('мобильное меню открывается, закрывается по Escape и после выбора раздела', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+
+    const toggle = page.locator('#site-header .menu-toggle');
+    const nav = page.locator('#primary-nav');
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(nav).toBeVisible();
+    await expect(nav.locator('a')).toHaveCount(4);
+
+    await page.keyboard.press('Escape');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(nav).toBeHidden();
+
+    await toggle.click();
+    await nav.getByRole('link', { name: 'Демо и калькулятор' }).click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page).toHaveURL(/#demo$/);
+  });
+
 });
