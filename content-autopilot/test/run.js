@@ -90,6 +90,15 @@ async function main() {
     assert.equal(invalidApprover.ready, false);
     assert.ok(invalidApprover.invalid.includes('TELEGRAM_APPROVER_ID'));
 
+    const persistentPathMismatch = getReadiness({
+      ...env,
+      PERSISTENT_DATA_DIR: '/data',
+      PENDING_FILE: path.join(os.tmpdir(), 'taina-ready-outside-volume-' + process.pid, 'pending.json'),
+    });
+    assert.equal(persistentPathMismatch.ready, false);
+    assert.ok(persistentPathMismatch.invalid.includes('PENDING_FILE'));
+    assert.equal(persistentPathMismatch.storageWritable, true, 'writability alone must not satisfy persistent path validation');
+
     const groupChatId = getReadiness({ ...env, TELEGRAM_CHAT_ID: '-1001234567890' });
     assert.equal(groupChatId.ready, false);
     assert.ok(groupChatId.invalid.includes('TELEGRAM_CHAT_ID'));
