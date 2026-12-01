@@ -122,3 +122,12 @@ PR #10 does not perform direct social publishing and is not an Amvera production
 и ссылки на утверждённую privacy policy. Пока юридические условия и текст
 согласия не утверждены и checkbox не добавлен, workflow-1 отклонит реальные
 заявки без `consent=yes`. Это намеренный fail-closed режим.
+
+
+## Current n8n source snapshot — 1 December 2026
+
+The latest selected source is clawdbot1 PR #4 head `8629c0cc2ff8ef88524c4b1cdf4891df6c23fefc`, based on PR #3 `a8be0a73ed427f95ff102c81c143a9285942f687`. Node 24/26 Actions run #46695249658 and the exact-head local VM/mock regression suite passed. These checks do not prove that the exports are imported into a target n8n instance or that integrations work end to end.
+
+Workflow 3 is inactive and fail-closed: `enablePaidApis=false`; its `gigachatScope` default is `CHOOSE_SCOPE`, and an allowlist validator stops the path before Outscraper until the owner sets an account-appropriate documented scope. The Outscraper endpoint was aligned to its current official documentation without a live call. **Paid API calls remain prohibited.** No workflows were imported or activated.
+
+The Harness is still architecture/schema/documentation only. The Task Router, Registry, Tool Gateway, runtime contract validation, live n8n mapping, and sandbox pilot have not been implemented or verified. Keep runtime work deferred until P0 workflow acceptance and test infrastructure are complete.
