@@ -37,7 +37,7 @@ const { people, questions, minutes, rate } = demo.roi.fields;
       </p>
 
       <div class="chat" id="demo-chat">
-        <form class="chat-form" id="demo-chat-form">
+        <div class="chat-form" id="demo-chat-form">
           <label class="chat-label" for="demo-chat-input">Ваш вопрос</label>
           <div class="chat-row">
             <input
@@ -46,7 +46,7 @@ const { people, questions, minutes, rate } = demo.roi.fields;
               autocomplete="off"
               placeholder="Например: что происходит после AI-разбора?"
             />
-            <button class="chat-submit" type="submit" id="demo-chat-submit">Спросить</button>
+            <button class="chat-submit" type="button" id="demo-chat-submit">Спросить</button>
           </div>
           <div class="chat-chips" role="group" aria-label="Примеры вопросов">
             {
@@ -57,7 +57,7 @@ const { people, questions, minutes, rate } = demo.roi.fields;
               ))
             }
           </div>
-        </form>
+        </div>
 
         <div class="chat-stage" aria-hidden="true">
           <svg class="chat-diamond" id="demo-chat-diamond" viewBox="0 0 40 60">
@@ -152,7 +152,7 @@ const { people, questions, minutes, rate } = demo.roi.fields;
         </div>
       </div>
 
-      <p class="note measure">{demo.roi.note} Это оценка текущих затрат времени, а не прогноз экономии или окупаемости от AI.</p>
+      <p class="note measure">{demo.roi.note} Формула использует 21 рабочий день в месяце. Это оценка текущих затрат времени, а не прогноз экономии или окупаемости от AI.</p>
     </div>
   </Container>
 </Section>
@@ -229,7 +229,7 @@ const { people, questions, minutes, rate } = demo.roi.fields;
     setBusy(true);
 
     diamond.classList.add('is-thinking');
-    answerBox.innerHTML = '<p class="chat-status">Ищу в базе знаний…</p>';
+    answerBox.innerHTML = '<p class="chat-status">Показываю демонстрационный сценарий…</p>';
 
     const result = mockAsk(question);
 
@@ -258,10 +258,12 @@ const { people, questions, minutes, rate } = demo.roi.fields;
     setTimeout(() => setBusy(false), COOLDOWN_MS);
   }
 
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (busy) return;
-    ask(input.value);
+  submitBtn?.addEventListener('click', () => ask(input.value));
+  input?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      ask(input.value);
+    }
   });
 
   chips.forEach((chip) => {
