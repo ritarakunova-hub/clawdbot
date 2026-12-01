@@ -1,48 +1,36 @@
-import { test } from '@playwright/test';
-import { waitForStageOn, SLOW_RENDER_TIMEOUT } from './utils';
+import { test, expect } from '@playwright/test';
 
-test.describe('Сцена «Проект»', () => {
-  test.setTimeout(SLOW_RENDER_TIMEOUT * 2);
+test.describe('Подход TAINA: от задачи к решению', () => {
+  test('показывает четыре этапа и прямо обозначает рамки описания', async ({ page }) => {
+    await page.goto('/');
+    const project = page.locator('#project');
+    await project.scrollIntoViewIfNeeded();
 
-  test('подписи шагов переключаются по ходу скролла, последний шаг — «Получили»', async ({ page }) => {
-    await page.goto('/?debug');
-    await waitForStageOn(page);
+    await expect(project.getByRole('heading', {
+      name: 'Сначала разбираем процесс, а не продаём технологию',
+    })).toBeVisible();
 
-    const top = await page.evaluate(
-      () => document.getElementById('project-reveal')!.getBoundingClientRect().top + window.scrollY,
+    const labels = project.locator('.step .k');
+    await expect(labels).toHaveCount(4);
+    await expect(labels.nth(0)).toHaveText('Задача');
+    await expect(labels.nth(1)).toHaveText('Разбор');
+    await expect(labels.nth(2)).toHaveText('Проектирование');
+    await expect(labels.nth(3)).toHaveText('Результат');
+
+    await expect(project.locator('.fine')).toContainText(
+      'Это описание подхода, не клиентский кейс и не обещание измеренного эффекта.',
     );
-    const height = await page.evaluate(() => document.getElementById('project-reveal')!.offsetHeight);
-
-    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top + height * 0.02);
-    await page.waitForFunction(
-      () => document.querySelector('#project-steps .reveal-step.is-active .k')?.textContent === 'Задача',
-      { timeout: SLOW_RENDER_TIMEOUT },
-    );
-
-    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top + height * 0.98);
-    await page.waitForFunction(
-      () => document.querySelector('#project-steps .reveal-step.is-active .k')?.textContent === 'Получили',
-      { timeout: SLOW_RENDER_TIMEOUT },
-    );
+    await expect(project.locator('.reveal-art')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  test('reduced-motion сразу показывает последний шаг', async ({ page }) => {
+  test('декоративная сцена отключает анимацию при prefers-reduced-motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await waitForStageOn(page);
+    await page.locator('#project').scrollIntoViewIfNeeded();
 
-    const top = await page.evaluate(
-      () => document.getElementById('project-reveal')!.getBoundingClientRect().top + window.scrollY,
+    const animationName = await page.locator('.reveal-diamond').evaluate(
+      (el) => getComputedStyle(el).animationName,
     );
-    // Небольшой отступ от точной верхней границы секции — scrollIntoView/
-    // scrollTo на точный дробный top иногда не попадает в диапазон секции
-    // из-за округления window.scrollY до целого пикселя (проверено на
-    // практике при верификации этой сцены — не связано с самой логикой).
-    await page.evaluate((y) => window.scrollTo({ top: y + 40, behavior: 'instant' }), top);
-
-    await page.waitForFunction(
-      () => document.querySelector('#project-steps .reveal-step.is-active .k')?.textContent === 'Получили',
-      { timeout: SLOW_RENDER_TIMEOUT },
-    );
+    expect(animationName).toBe('none');
   });
 });
