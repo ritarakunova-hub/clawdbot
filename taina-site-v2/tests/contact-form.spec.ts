@@ -17,8 +17,8 @@ test.describe('Контакт: прозрачный переход в офици
     await page.goto('/');
     await page.locator('#packages').scrollIntoViewIfNeeded();
 
-    await expect(page.locator('#packages a[href="#contact"]')).toBeVisible();
-    await page.locator('#packages a[href="#contact"]').click();
+    await expect(page.getByRole('link', { name: 'Обсудить AI-разбор', exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Обсудить AI-разбор', exact: true }).click();
     await expect(page.locator('#contact')).toBeInViewport();
   });
 
