@@ -33,4 +33,14 @@ test.describe('Подход TAINA: от задачи к решению', () => {
     );
     expect(animationName).toBe('none');
   });
+
+  test('первый экран обещает проверяемую работу, а не готовый универсальный ассистент', async ({ page }) => {
+    await page.goto('/');
+
+    await expect(page.locator('.hero .lead')).toContainText('До пилота проверяем источники');
+    await expect(page.locator('.hero .lead')).not.toContainText('Я строю AI-ассистентов');
+    await expect(page.locator('.hero .actions').getByRole('link').first()).toHaveText('AI-разбор · 5 000 ₽');
+    await expect(page).toHaveTitle('TAINA — AI-продукты и автоматизация бизнеса');
+  });
+
 });
