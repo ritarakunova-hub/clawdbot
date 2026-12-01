@@ -37,17 +37,16 @@ const { people, questions, minutes, rate } = demo.roi.fields;
       </p>
 
       <div class="chat" id="demo-chat">
-        <form class="chat-form" id="demo-chat-form">
+        <div class="chat-form" id="demo-chat-form">
           <label class="chat-label" for="demo-chat-input">Ваш вопрос</label>
           <div class="chat-row">
             <input
               type="text"
               id="demo-chat-input"
-              name="question"
               autocomplete="off"
               placeholder="Например: сколько стоит внедрение?"
             />
-            <button class="chat-submit" type="submit">Спросить</button>
+            <button class="chat-submit" type="button" id="demo-chat-submit">Спросить</button>
           </div>
           <div class="chat-chips" role="group" aria-label="Примеры вопросов">
             {
