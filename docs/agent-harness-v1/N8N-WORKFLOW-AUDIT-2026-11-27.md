@@ -227,3 +227,10 @@ The 29 November refs above are historical; this revalidation records the current
 - The Outscraper node now uses the documented Google Maps Search GET endpoint with query/limit and `async=false`; the current export and manual runbook reflect that contract. Documentation was checked, but no account-specific credential, billing behavior, or live response was tested. GigaChat scope remains unconfirmed.
 - **No paid APIs were called.** The owner instruction remains to avoid paid API execution. All four exports remain `active: false`; there was no import, activation, webhook registration, credential mutation, Sheet write or outbound message.
 - Test runtime availability and sandbox E2E are still unverified. Keep the four workflows inactive until isolated test services are supplied and the required synthetic scenarios are completed.
+
+
+### Follow-up: safe Telegram errors and latest source head — 1 December 2026
+
+- Latest clawdbot1 PR #4 test head is `4a0144a686488027e33e82de2a81484585b53f22`; workflow source change `f044083b71401a23363b939e985121b8bf85f958` removes raw provider error interpolation from Workflow 3's Outscraper, duplicate check, GigaChat and lead-write Telegram alerts. They now direct the operator to inspect the n8n execution and explicitly avoid blind paid calls or writes.
+- Node 24/26 Actions [#46712652201](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46712652201) passed the Apps Script/workflow regression suite, sender syntax check and parsing of all four exports. Regression now asserts that those four alert messages do not forward `$json.error`.
+- All exports remain inactive; no live n8n, paid API, Telegram delivery, or sandbox fault-injection was performed. W2 `getOverdue` currently returns only ID, company, status, next action, and due date; no contact fields.
