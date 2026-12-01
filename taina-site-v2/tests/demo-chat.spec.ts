@@ -64,4 +64,19 @@ test.describe('Демо: локальный интерактивный маке�
 
     expect(apiRequests).toEqual([]);
   });
+
+  test('калькулятор пересчитывает время и деньги по введённым значениям', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#roi-people').evaluate((element) => {
+      const input = element as HTMLInputElement;
+      input.value = '1';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    await expect(page.locator('#roi-out-hours')).toHaveText(/25\s*ч\/мес/);
+    await expect(page.locator('#roi-out-money')).toHaveText(/22\s*680\s*₽\/мес/);
+    await expect(page.locator('.note')).toContainText('21 рабочий день в месяце');
+    await expect(page.locator('.note')).toContainText('не прогноз экономии');
+  });
+
 });
