@@ -39,7 +39,7 @@ test.describe('Демо: локальный интерактивный маке�
     const answer = page.locator('#demo-chat-answer .a');
     await expect(answer).toBeVisible({ timeout: 15_000 });
     await expect(answer).not.toHaveClass(/a--refusal/);
-    await expect(answer).toContainText('следующий этап');
+    await expect(answer).toContainText('следующего этапа');
   });
 
   test('во время демонстрационного ответа повторная отправка блокируется', async ({ page }) => {
