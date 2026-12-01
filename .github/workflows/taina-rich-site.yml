@@ -1,0 +1,44 @@
+name: TAINA Rich Site Candidate
+
+on:
+  pull_request:
+    paths:
+      - "taina-site-v2/**"
+      - ".github/workflows/taina-rich-site.yml"
+  push:
+    branches:
+      - "restore/taina-rich-visual-site"
+    paths:
+      - "taina-site-v2/**"
+      - ".github/workflows/taina-rich-site.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: taina-site-v2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: taina-site-v2/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Astro build
+        run: npm run build
+      - name: Type and Astro checks
+        run: npm run check
+      - name: Lint
+        run: npm run lint
+      - name: Contrast
+        run: npm run contrast
+      - name: Playwright
+        run: npx playwright install --with-deps chromium && npm test
