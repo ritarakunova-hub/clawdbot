@@ -4,7 +4,7 @@ const path = require('path');
 const DATA_PATH = path.join(__dirname, '..', 'data', 'posts.json');
 
 function isValidDate(dateStr) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(dateStr || ''))) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))) return false;
   const date = new Date(dateStr + 'T00:00:00.000Z');
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === dateStr;
 }
