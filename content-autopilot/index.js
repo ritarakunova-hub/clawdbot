@@ -7,6 +7,7 @@ const { isInternalRequestAuthorized, isTelegramWebhookAuthorized, isTelegramOwne
 const { getPendingDecision } = require('./src/schedule');
 const { getReadiness } = require('./src/preflight');
 const { startApprovedAction } = require('./src/callback');
+const { notifyCancellation } = require('./src/cancellation');
 const {
   beginHandoff,
   completeHandoff,
@@ -92,21 +93,19 @@ async function resolveCancel(pending) {
       throw new Error('Draft is stale or has already been processed');
     }
 
+    // Cancellation is the business decision. Persist it before best-effort
+    // Telegram UI updates so a notification failure cannot reverse the state.
     savePending({
       ...current,
       status: 'cancelled',
       cancelledAt: new Date().toISOString(),
     });
 
-    if (current.telegramMessageId && current.telegramChatId) {
-      await telegram.markDraftDecided(
-        current.telegramChatId,
-        current.telegramMessageId,
-        'Отменено. Текст не передан в SMMplanner.'
-      );
-    } else {
-      await telegram.sendPlainMessage('Отменено. Текст не передан в SMMplanner.');
+    const notification = await notifyCancellation(current, telegram, console);
+    if (!notification.notificationSent) {
+      console.error('[content-autopilot] Cancellation is committed locally; Telegram confirmation was not delivered.');
     }
+
     return { status: 'cancelled', postId: current.postId };
   } finally {
     resolving.delete(pending.postId);
