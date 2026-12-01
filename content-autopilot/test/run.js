@@ -7,7 +7,7 @@ process.env.TELEGRAM_BOT_TOKEN = 'test-bot-token';
 process.env.TELEGRAM_CHAT_ID = '123456789';
 process.env.TELEGRAM_APPROVER_ID = '987654321';
 
-const { getPostForDate, loadPosts, todayInTimezone, validatePosts } = require('../src/posts');
+const { getPostForDate, loadPosts, todayInTimezone, validatePosts, isValidDate } = require('../src/posts');
 const {
   formatDraftPreview,
   formatTopicReminder,
@@ -95,8 +95,12 @@ async function main() {
     console.log('OK: readiness validates only the handoff service configuration and writable storage');
   }
 
-  // 3. Calendar structure and date uniqueness.
+  // 3. Calendar structure and ISO date validation.
   {
+    assert.equal(isValidDate('2026-12-01'), true);
+    assert.equal(isValidDate('2026-02-30'), false);
+    assert.equal(isValidDate('2026-2-3'), false);
+    assert.equal(isValidDate('not-a-date'), false);
     const posts = loadPosts();
     assert.ok(posts.length >= 1);
     assert.equal(new Set(posts.map((post) => post.date)).size, posts.length);
