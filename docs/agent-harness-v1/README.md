@@ -31,6 +31,12 @@ Harness должен отделять **общие механизмы испол
 
 Подробные наблюдения, ограничения и замечания к коду — в [AUDIT-2026-11-26.md](./AUDIT-2026-11-26.md).
 
+## Sprint revalidation — 1 December 2026
+
+The 26 November comparison of PR #6 and PR #7 above is historical. The current sprint also reviewed [PR #10 — owner-approved, fail-closed SMMplanner handoff](https://github.com/ritarakunova-hub/clawdbot/pull/10). For this sprint, PR #10 is the selected SMM direction: after explicit owner approval, the service prepares a manual handoff; SMMplanner remains the only publishing destination. No direct VK/Telegram publishing, production dispatch, or runtime deployment is included in this selection. PR #6 (direct publishing after approval) and PR #7 (manual SMMplanner handoff) remain alternatives and must not be conflated under one generic publishing permission.
+
+PR #9 remains documentation/schema only. The Harness must not run a workflow or make an external call before P0 sandbox acceptance; GigaChat and Outscraper calls remain prohibited under the owner's current decision. No production runtime or autonomous action is approved by this document.
+
 ## Состав V1
 
 - единый контракт задачи и результата;
