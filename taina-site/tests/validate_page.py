@@ -13,6 +13,14 @@ PAGES = {
             "1 490 ₽",
             "Ранний запуск готовится",
             'id="products"',
+            'id="calculator"',
+            'id="calc-people"',
+            'id="calc-questions"',
+            'id="calc-minutes"',
+            'id="calc-rate"',
+            'id="demo"',
+            'id="demo-question"',
+            'id="demo-answer"',
             'id="solutions"',
             'id="consulting"',
             'name="description"',
@@ -161,6 +169,17 @@ def main():
                 parser.errors.append("missing required element: " + phrase)
 
         if filename == "index.html":
+            interactions = SITE_DIR / "interactions.js"
+            if not interactions.exists():
+                parser.errors.append("missing local interactions.js")
+            else:
+                js_source = interactions.read_text(encoding="utf-8")
+                if "const hoursPerMonth = (people * questions * minutes * 21) / 60;" not in js_source:
+                    parser.errors.append("calculator formula changed or missing")
+                if "const moneyPerMonth = hoursPerMonth * rate;" not in js_source:
+                    parser.errors.append("calculator cost formula changed or missing")
+                if "не прогноз экономии" not in js_source:
+                    parser.errors.append("calculator disclaimer missing")
             obsolete = [
                 "TAINA STUDIO / РАЗБОР БИЗНЕС-ПРОЦЕССОВ",
                 "Первые два платных пилота",
