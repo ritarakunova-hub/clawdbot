@@ -1,7 +1,7 @@
 ---
 import Section from '@/components/Section.astro';
 import Container from '@/components/Container.astro';
-import { problem, reviewApproved } from '@/content/copy';
+import { problem } from '@/content/copy';
 
 ---
 
@@ -65,14 +65,7 @@ import { problem, reviewApproved } from '@/content/copy';
 
       <p class="quote">{problem.comparison.quote}</p>
 
-      {
-        reviewApproved && problem.testimonial !== null && (
-          <blockquote class="review">
-            <p>«{problem.testimonial.quote}»</p>
-            <cite>{problem.testimonial.attribution}</cite>
-          </blockquote>
-        )
-      }
+      {/* Client testimonial is intentionally hidden until written approval is reconfirmed. */}
     </div>
   </Container>
 </Section>
