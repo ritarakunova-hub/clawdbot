@@ -55,7 +55,8 @@ See DEPLOYMENT.md for Docker and native Node.js setup.
 | INTERNAL_API_SECRET | Yes | Bearer secret for /check/now |
 | TIMEZONE | No | Defaults to Europe/Moscow |
 | CRON_SCHEDULE | No | Defaults to 0 9 * * * |
-| PERSISTENT_DATA_DIR | Set by image | Persistent mount root; defaults to `/data` in Docker |\n| PENDING_FILE | Yes in production | JSON state file on the persistent volume |
+| PERSISTENT_DATA_DIR | Set by image | Persistent mount root; defaults to `/data` in Docker |
+| PENDING_FILE | Yes in production | JSON state file on the persistent volume |
 | PORT | Platform-defined | HTTP server port |
 
 ## Manual recovery after an ambiguous Telegram result
