@@ -52,6 +52,10 @@ jobs:
           else
             echo "No package-lock changes required."
           fi
+      - name: Dependency audit gate
+        run: |
+          npm audit
+          npm audit --omit=dev
       - name: Dependency security report
         run: |
           npm audit --json > /tmp/taina-audit-all.json || true
