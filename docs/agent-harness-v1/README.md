@@ -126,7 +126,7 @@ PR #10 does not perform direct social publishing and is not an Amvera production
 
 ## Current n8n source snapshot — 1 December 2026
 
-The latest selected source is clawdbot1 PR #4 head `8629c0cc2ff8ef88524c4b1cdf4891df6c23fefc`, based on PR #3 `a8be0a73ed427f95ff102c81c143a9285942f687`. Node 24/26 Actions run #46695249658 and the exact-head local VM/mock regression suite passed. These checks do not prove that the exports are imported into a target n8n instance or that integrations work end to end.
+The latest selected source is clawdbot1 PR #4 head `9074bf0644cf8881168c1884049528ec5c219e1b`, based on PR #3 `a8be0a73ed427f95ff102c81c143a9285942f687`. Node 24/26 Actions run [#46705568963](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46705568963) passed. The regression now asserts Workflow 3's 09:00 `Europe/Moscow` schedule; exports remain inactive and paid API access remains default-off. These checks do not prove that the exports are imported into a target n8n instance or that integrations work end to end.
 
 Workflow 3 is inactive and fail-closed: `enablePaidApis=false`; its `gigachatScope` default is `CHOOSE_SCOPE`, and an allowlist validator stops the path before Outscraper until the owner sets an account-appropriate documented scope. The Outscraper endpoint was aligned to its current official documentation without a live call. **Paid API calls remain prohibited.** No workflows were imported or activated.
 
