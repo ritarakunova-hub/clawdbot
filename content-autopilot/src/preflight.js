@@ -8,6 +8,7 @@ const REQUIRED_SETTINGS = [
   'TELEGRAM_WEBHOOK_SECRET',
   'INTERNAL_API_SECRET',
   'PENDING_FILE',
+  'PERSISTENT_DATA_DIR',
 ];
 
 function isWithinDirectory(directory, filePath) {
