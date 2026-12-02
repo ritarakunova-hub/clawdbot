@@ -271,3 +271,10 @@ PR #4 now includes the latest PR #3 README commit without dropping its own six-f
 ### Next safe milestone
 
 After the owner supplies an isolated n8n test environment, test Google Sheet, test Apps Script deployment and test Telegram bot/chat (secret values stay in the target accounts), run the synthetic workflow 1–4 acceptance scenarios from `automation/test/test.md`. Only after those pass should an owner decide on PR merges and any later controlled activation.
+
+
+### Site intake reconciliation — 2 December 2026
+
+The selected new-site candidate is clawdbot PR #14, branch `release/taina-rich-site-clean`. Its current `taina-site-v2/src/sections/Contact.astro` explicitly states that the site has **no personal-data form and no online payment**; the CTA directs visitors to the TAINA VK community. Workflow-1 still expects a signed Netlify form named `taina-diagnostic`.
+
+Therefore workflow-1 is not integrated with the selected new-site candidate. The earlier reference in this audit to `clawdbot/taina-site/index.html` describes a legacy site/form and must not be interpreted as the active form for PR #14. If a form is later added, it requires a separate product/legal decision, approved privacy and consent wording, an unchecked mandatory consent field, matching Netlify form name and synthetic signed-intake E2E before any webhook activation. Keep workflow-1 inactive until then.
