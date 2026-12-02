@@ -234,3 +234,40 @@ The 29 November refs above are historical; this revalidation records the current
 - Latest clawdbot1 PR #4 test head is `4a0144a686488027e33e82de2a81484585b53f22`; workflow source change `f044083b71401a23363b939e985121b8bf85f958` removes raw provider error interpolation from Workflow 3's Outscraper, duplicate check, GigaChat and lead-write Telegram alerts. They now direct the operator to inspect the n8n execution and explicitly avoid blind paid calls or writes.
 - Node 24/26 Actions [#46712652201](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46712652201) passed the Apps Script/workflow regression suite, sender syntax check and parsing of all four exports. Regression now asserts that those four alert messages do not forward `$json.error`.
 - All exports remain inactive; no live n8n, paid API, Telegram delivery, or sandbox fault-injection was performed. W2 `getOverdue` currently returns only ID, company, status, next action, and due date; no contact fields.
+
+
+## Current release-chain revalidation — 2 December 2026
+
+This section supersedes earlier SHA/status references above for the current release chain. Historical findings remain as dated evidence.
+
+### SMMplanner handoff — clawdbot PR #10
+
+- PR #10 remains **open, non-draft, unmerged** and mergeable. Current head: `6916d01e7bf24ef0e69fd7b2ea306055bb9d8229`.
+- Fixed the Docker smoke test so it no longer exits immediately after `/health`. It now also asserts `/ready`, `storageWritable=true`, and `persistentStorageDirectoryConfigured=true`.
+- GitHub Actions run [#46934914127](https://github.com/ritarakunova-hub/clawdbot/actions/runs/46934914127) passed on that exact head.
+- The selected behaviour remains owner-approved copy handoff to SMMplanner. No direct social publishing, Amvera deployment, Telegram webhook registration or live message was performed.
+
+### n8n source and security chain — clawdbot1 PRs #1–#4
+
+The default branch `main` currently does **not** contain the `automation/` source tree. The base source is still proposed in PR #1. The correct stacked order is:
+
+1. **PR #1** — source baseline, base `main`, head `claude/eager-ptolemy-ktb3lq`, SHA `730f6a664e8d9c3b82d8536bdbd86093a42be270`; open Draft, unmerged.
+2. **PR #2** — owner-only approvals and exact Telegram message binding, based on PR #1; head SHA `7286af3538a57617773bdf6c5eb6e7bc4b21a6b6`; open Draft, unmerged. Node 24/26 checks passed in [run #45989359332](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/45989359332).
+3. **PR #3** — Netlify JWS/consent gate, intake idempotency, privacy minimisation and API validation, based on PR #2; head SHA `bbd09db57ad4e01ab2587102a2cc6febf9f80c0c`; open Draft, unmerged. Node 24/26 checks passed in [run #46748962433](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46748962433).
+4. **PR #4** — workflow recovery, retry allowlist, graph/reliability regressions; based on PR #3; head SHA `bdf96c2c8039c2e54e38f76173afeb0cab457bd9`; open Draft, unmerged. The branch was synchronized to the latest PR #3 head; compare now reports `behind = 0`. Node 24/26 checks passed in [run #46935550701](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46935550701).
+
+PR #4 now includes the latest PR #3 README commit without dropping its own six-file hardening diff. Its CI workflow also includes the PR #4 branch in the push trigger so this branch receives its own regression checks.
+
+**Merge order is strictly #1 → #2 → #3 → #4.** Do not merge a child first or retarget bases casually. PR #1's initial baseline commit did not have a prior-branch CI run because the Actions workflow itself was introduced in that PR; the downstream PR #2/#3/#4 runs validate all four JSON exports and the shared Apps Script regression suite.
+
+### Readiness and hard blockers
+
+- The four JSON exports remain `active: false`; they are not evidence of import or execution in a live n8n instance.
+- No live n8n version/workflow IDs/credential bindings, test Apps Script deployment, test Google Sheet, test Telegram chat or synthetic end-to-end execution has been verified.
+- The public intake remains blocked until the owner approves privacy/consent wording and a required unchecked consent checkbox is present on the form. Do not bypass the consent gate.
+- Outscraper and GigaChat paid calls remain disabled. `enablePaidApis=false` and `gigachatScope=CHOOSE_SCOPE` remain fail-closed until a separate owner decision and explicit spending cap.
+- The PR stack is code/CI evidence only. No PR was merged; no workflow imported/activated; no production webhook, credential, Sheet, cron or outbound message was changed.
+
+### Next safe milestone
+
+After the owner supplies an isolated n8n test environment, test Google Sheet, test Apps Script deployment and test Telegram bot/chat (secret values stay in the target accounts), run the synthetic workflow 1–4 acceptance scenarios from `automation/test/test.md`. Only after those pass should an owner decide on PR merges and any later controlled activation.
