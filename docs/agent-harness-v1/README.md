@@ -137,3 +137,19 @@ The Harness is still architecture/schema/documentation only. The Task Router, Re
 ## n8n source revalidation — 1 December 2026
 
 The latest selected `clawdbot1` PR #4 test head is `4a0144a686488027e33e82de2a81484585b53f22` (workflow alert change `f044083b71401a23363b939e985121b8bf85f958`). Node 24/26 Actions [#46712652201](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46712652201) passed. Workflow 3's failure alerts no longer forward raw provider errors to Telegram; tests assert this. All four exports remain inactive; no live runtime, paid API, or sandbox E2E is verified. Full detail: [latest n8n workflow audit](./N8N-WORKFLOW-AUDIT-2026-11-27.md).
+
+
+## Current release snapshot — 2 December 2026
+
+This section supersedes earlier SHA/status references above for the current review snapshot.
+
+- **Website candidate:** clawdbot PR #14 is open, non-draft and unmerged at head `709135a51ac1a4c8713bdda4581d7a242e91a54d`. Its selected Contact section has no personal-data form or online payment; it directs to the TAINA VK community.
+- **SMMplanner handoff:** clawdbot PR #10 is open, non-draft and unmerged at head `6916d01e7bf24ef0e69fd7b2ea306055bb9d8229`. Docker smoke CI now checks both `/health` and `/ready`, including persistent-storage readiness. Run [#46934914127](https://github.com/ritarakunova-hub/clawdbot/actions/runs/46934914127) passed.
+- **n8n release chain:** clawdbot1 PRs #1 → #2 → #3 → #4 are all open Draft and unmerged. `main` does not yet contain `automation/`; PR #1 is the source baseline, and PRs #2–#4 are stacked on it. Current heads: #1 `730f6a664e8d9c3b82d8536bdbd86093a42be270`, #2 `7286af3538a57617773bdf6c5eb6e7bc4b21a6b6`, #3 `bbd09db57ad4e01ab2587102a2cc6febf9f80c0c`, #4 `bdf96c2c8039c2e54e38f76173afeb0cab457bd9`.
+- PR #4 was synchronized to the latest PR #3 base (`behind = 0`). Node 24/26 CI passed on its current head in [run #46935550701](https://github.com/ritarakunova-hub/clawdbot1/actions/runs/46935550701). PR #2 and #3 also have successful Node 24/26 CI on their current heads.
+- **Runtime remains unverified:** the four n8n exports are still `active: false`; there has been no import into a live/test n8n, no sandbox E2E, no Apps Script deployment or test Sheet verification, and no production webhook/configuration change.
+- **CRM intake mismatch:** workflow-1 expects Netlify form `taina-diagnostic`, but website PR #14 has no form. Do not connect that old form contract to the selected site without a separate owner decision and approved privacy/consent text.
+- **Paid API gate:** Outscraper and GigaChat remain disabled pending explicit owner approval and a spending cap. Do not run paid requests.
+- **No release promotion:** no PR was merged and no production environment or outbound channel was changed in this revalidation.
+
+The detailed source and CI evidence is in [N8N-WORKFLOW-AUDIT-2026-11-27.md](./N8N-WORKFLOW-AUDIT-2026-11-27.md); the operating instructions are in [REMAINING-AUTOMATIONS-PROMPT.md](./REMAINING-AUTOMATIONS-PROMPT.md).
