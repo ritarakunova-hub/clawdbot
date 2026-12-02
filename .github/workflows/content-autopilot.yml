@@ -59,15 +59,26 @@ jobs:
             -e PENDING_FILE="/data/pending.json" \
             taina-content-autopilot:ci
           trap 'docker rm -f taina-content-autopilot-ci >/dev/null 2>&1 || true' EXIT
+          healthy=false
           for attempt in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:31888/health; then
-              exit 0
+            if curl -fsS http://127.0.0.1:31888/health >/tmp/taina-health.json; then
+              healthy=true
+              break
             fi
             sleep 1
           done
-          curl -fsS http://127.0.0.1:31888/ready | grep -q '"ready":true'
-          docker logs taina-content-autopilot-ci
-          exit 1
+          if [ "$healthy" != "true" ]; then
+            docker logs taina-content-autopilot-ci
+            exit 1
+          fi
+          ready_response="$(curl -fsS http://127.0.0.1:31888/ready)" || {
+            docker logs taina-content-autopilot-ci
+            exit 1
+          }
+          printf '%s' "$ready_response" | grep -q '"ready":true'
+          printf '%s' "$ready_response" | grep -q '"storageWritable":true'
+          printf '%s' "$ready_response" | grep -q '"persistentStorageDirectoryConfigured":true'
+          echo "Docker health and readiness checks passed."
       - name: Check JavaScript syntax
         working-directory: content-autopilot
         run: |
