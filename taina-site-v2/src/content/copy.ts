@@ -5,9 +5,9 @@
 // блоки взяты дословно из docs/old-site-content.md (эталон:
 // docs/brand/taina-studio-reference.html) — см. пометки у каждого блока.
 //
-// reviewApproved: true — владелица сайта прислала прямое разрешение на
-// публикацию вместе с точной формулировкой атрибуции (см. testimonial
-// ниже и docs/approve-texts.md).
+// reviewApproved: false — отзыв в коде сохранён, но на странице не
+// показывается. Публиковать только после отдельного подтверждения владельца
+// (см. docs/approve-texts.md).
 export const reviewApproved = false;
 
 export const hero = {

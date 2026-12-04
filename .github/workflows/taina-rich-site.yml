@@ -8,7 +8,7 @@ on:
       - ".github/workflows/taina-rich-site.yml"
   push:
     branches:
-      - "restore/taina-rich-visual-site"
+      - "release/taina-rich-site-clean"
     paths:
       - "taina-site-v2/**"
       - "netlify.toml"
