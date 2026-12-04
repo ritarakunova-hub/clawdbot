@@ -1,0 +1,212 @@
+---
+import Section from '@/components/Section.astro';
+import Container from '@/components/Container.astro';
+import Button from '@/components/Button.astro';
+import { fit, alternatives, contact } from '@/content/copy';
+---
+
+<Section id="fit" label="Кому подходит разбор">
+  <Container>
+    <div class="intro">
+      <p class="eyebrow" data-reveal>{fit.eyebrow}</p>
+      <h2 data-reveal>{fit.title}</h2>
+    </div>
+
+    <div class="fit" data-reveal>
+      <div class="fit-col fit-yes">
+        <p class="label">{fit.yes.label}</p>
+        <ul>
+          {fit.yes.items.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <div class="fit-col fit-no">
+        <p class="label">{fit.no.label}</p>
+        <ul>
+          {fit.no.items.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="result" data-reveal>
+      <p class="label">{fit.result.label}</p>
+      <ul>
+        {fit.result.items.map((item) => <li>{item}</li>)}
+      </ul>
+      <p class="fine">{fit.result.note}</p>
+    </div>
+
+    <div class="compare" data-reveal>
+      <p class="eyebrow">{alternatives.eyebrow}</p>
+      <h3>{alternatives.title}</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Критерий</th>
+              {alternatives.columns.map((column) => <th scope="col">{column}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              alternatives.rows.map((row) => (
+                <tr>
+                  {row.map((cell, i) => (i === 0 ? <th scope="row">{cell}</th> : <td>{cell}</td>))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">{alternatives.note}</p>
+    </div>
+
+    <div class="actions" data-reveal>
+      <Button href={fit.checklistHref}>{fit.checklistCta}</Button>
+      {contact.channels.map((channel) => <Button href={channel.href} variant="outline">{channel.label}</Button>)}
+    </div>
+  </Container>
+</Section>
+
+<style>
+  .intro,
+  .result,
+  .compare {
+    max-width: var(--measure);
+  }
+
+  .eyebrow {
+    color: var(--color-gold);
+    font-size: var(--text-sm);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    margin-top: var(--space-2);
+    font-size: var(--text-2xl);
+  }
+
+  h3 {
+    font-size: var(--text-xl);
+    margin-top: var(--space-2);
+  }
+
+  .fit {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+    margin-top: var(--space-6);
+  }
+
+  .fit-col {
+    padding: var(--space-5);
+    border: 1px solid var(--color-line);
+    border-radius: 2px;
+  }
+
+  .fit-yes {
+    background: var(--color-surface);
+  }
+
+  .label {
+    color: var(--color-ivory);
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-3);
+  }
+
+  .fit-col ul,
+  .result ul {
+    display: grid;
+    gap: var(--space-2);
+    color: var(--color-sand);
+  }
+
+  .fit-col li,
+  .result li {
+    padding-left: 1.2em;
+    position: relative;
+  }
+
+  .fit-yes li::before {
+    content: '+';
+    position: absolute;
+    left: 0;
+    color: var(--color-gold);
+  }
+
+  .fit-no li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--color-stone);
+  }
+
+  .result {
+    margin-top: var(--space-6);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .result li::before {
+    content: '·';
+    position: absolute;
+    left: 0;
+    color: var(--color-gold);
+  }
+
+  .fine {
+    margin-top: var(--space-3);
+    color: var(--color-sand);
+    font-size: var(--text-sm);
+  }
+
+  .compare {
+    margin-top: var(--space-6);
+  }
+
+  .table-wrap {
+    margin-top: var(--space-4);
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  th,
+  td {
+    padding: var(--space-3);
+    text-align: left;
+    border-bottom: 1px solid var(--color-line);
+    vertical-align: top;
+  }
+
+  thead th {
+    color: var(--color-ivory);
+    font-weight: 500;
+  }
+
+  tbody th {
+    color: var(--color-ivory);
+    font-weight: 400;
+  }
+
+  td {
+    color: var(--color-sand);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  @media (max-width: 719px) {
+    .fit {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,16 +1,21 @@
 ---
 import Button from './Button.astro';
 
+// На главной ссылки остаются якорями, на внутренних страницах (например,
+// /checklist) ведут обратно на главную с нужным якорем.
+const prefix = Astro.url.pathname === '/' ? '' : '/';
+
 const navLinks = [
   { href: '#problem', label: 'Задача' },
   { href: '#territories', label: 'Направления' },
   { href: '#demo', label: 'Демо и калькулятор' },
   { href: '#packages', label: 'Решения' },
+  { href: '#faq', label: 'Вопросы' },
 ];
 ---
 
 <header class="header" id="site-header">
-  <a class="brand" href="#top" aria-label="TAINA — на главную">
+  <a class="brand" href={`${prefix}#top`} aria-label="TAINA — на главную">
     <svg viewBox="0 0 40 60" aria-hidden="true" focusable="false">
       <polygon points="20,0 38,30 2,30" fill="var(--color-ruby)"></polygon>
       <polygon points="38,30 20,60 2,30" fill="var(--color-crimson)"></polygon>
@@ -24,7 +29,7 @@ const navLinks = [
   </button>
 
   <nav class="nav" id="primary-nav" aria-label="Разделы">
-    {navLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+    {navLinks.map((link) => <a href={prefix + link.href}>{link.label}</a>)}
   </nav>
 
   <Button href="#packages" variant="outline" size="sm">AI-разбор · 5 000 ₽</Button>

@@ -10,6 +10,7 @@ import { contact } from '@/content/copy';
     <div class="contact-col">
       <h2 data-reveal>{contact.title}</h2>
       <p class="lead measure" data-reveal>{contact.lead}</p>
+      <p class="hint measure" data-reveal>{contact.hint}</p>
       <div class="channels" data-reveal>
         {contact.channels.map((channel) => (
           <Button href={channel.href} variant="outline">{channel.label}</Button>
@@ -43,6 +44,13 @@ import { contact } from '@/content/copy';
     flex-wrap: wrap;
     gap: var(--space-3);
     margin-top: var(--space-6);
+  }
+
+  .hint {
+    margin-top: var(--space-4);
+    color: var(--color-sand);
+    font-size: var(--text-sm);
+    max-width: var(--measure);
   }
 
   .privacy-note {
