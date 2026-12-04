@@ -153,3 +153,26 @@ This section supersedes earlier SHA/status references above for the current revi
 - **No release promotion:** no PR was merged and no production environment or outbound channel was changed in this revalidation.
 
 The detailed source and CI evidence is in [N8N-WORKFLOW-AUDIT-2026-11-27.md](./N8N-WORKFLOW-AUDIT-2026-11-27.md); the operating instructions are in [REMAINING-AUTOMATIONS-PROMPT.md](./REMAINING-AUTOMATIONS-PROMPT.md).
+
+## Revalidation — 4 December 2026
+
+Владелец может считать этот раздел самым свежим. Он подтверждает, что
+head-коммиты из снимка 2 декабря не изменились, и что security-тесты
+clawdbot1 запускались локально на этих же коммитах.
+
+| PR | Head | Локальная проверка 04.12.2026 |
+|---|---|---|
+| clawdbot #14 | `709135a5` | build/check/lint/contrast — зелёные |
+| clawdbot #10 | `6916d01e` | unit 8/8, HTTP smoke 4/4 |
+| clawdbot #15 | `4dbad878` | unit 8/8, smoke 4/4, `/ready` → 503 без `PERSISTENT_DATA_DIR` |
+| clawdbot1 #1 | `730f6a66` | тестового файла нет (baseline) |
+| clawdbot1 #2 | `7286af35` | `approval-security.test.js` — проходит |
+| clawdbot1 #3 | `bbd09db5` | `approval-security.test.js` — проходит |
+| clawdbot1 #4 | `bdf96c2c` | `approval-security.test.js` — проходит; 4 JSON парсятся, `active:false`, `enablePaidApis=false`, `gigachatScope=CHOOSE_SCOPE` |
+
+Более ранние SHA в разделах «Статус аудита n8n на 2026-11-27» и
+«Current n8n source snapshot — 1 December 2026» — исторические. Актуальны
+только значения из снимка 2 декабря и этой таблицы.
+
+Ничего не импортировано в n8n, не активировано, не задеплоено; платные API
+не вызывались. Harness остаётся архитектурой и контрактами без runtime.
