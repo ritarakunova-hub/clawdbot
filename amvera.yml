@@ -1,3 +1,6 @@
+# DEPRECATED: Amvera is no longer used by TAINA.
+# Kept only for historical reference; do not deploy with this file.
+# Current hosting: infra/README.md (Docker + persistent volume).
 meta:
   environment: docker
   toolchain:
