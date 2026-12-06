@@ -66,3 +66,8 @@ A record with status `needs_review` is intentionally blocked from approval/retry
 The states `creating_draft` and `handoff_dispatching` mean an external send may have started. On process restart they are converted to `needs_review`; no send is replayed.
 
 Do not add SMMplanner login credentials, VK tokens, or Telegram channel credentials to this service. Direct publishing has been removed.
+
+## Editorial and email
+
+- Content calendar review: docs/editorial-audit-2026-12.md.
+- Email is disabled by default (EMAIL_ENABLED=false) and must stay off until documented consent and a lawful basis exist.
