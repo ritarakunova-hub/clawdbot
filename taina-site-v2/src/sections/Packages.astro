@@ -34,6 +34,11 @@ import { packages, knowledgeMap, assistant, segments, infrastructure } from '@/c
             <p class="for-whom">{pkg.forWhom}</p>
             <p class="price">{pkg.price}</p>
             <p class="description">{pkg.description}</p>
+            <a
+              class="sample-link"
+              href="/sample"
+              style="display:inline-block;margin-top:14px;font-size:13px;letter-spacing:.02em;color:var(--color-gold);text-decoration:none;border-bottom:1px solid color-mix(in srgb, var(--color-gold) 45%, transparent)"
+            >Пример резюме после разбора →</a>
             <Button href="#contact" variant="solid" size="sm">
               {pkg.cta}
             </Button>

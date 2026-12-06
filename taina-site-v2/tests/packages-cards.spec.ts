@@ -9,6 +9,10 @@ test.describe('Пакеты: наклон карточки, светлое пя�
     const box = (await card.boundingBox())!;
 
     await page.mouse.move(box.x + box.width * 0.1, box.y + box.height * 0.1, { steps: 5 });
+    // Наклон применяется в следующем кадре: ждём его, иначе тест читает «none».
+    await expect
+      .poll(async () => card.evaluate((el) => el.style.transform))
+      .toContain('rotateX');
     const topLeft = await card.evaluate((el) => el.style.transform);
     expect(topLeft).toContain('rotateX');
     const topLeftX = parseFloat(topLeft.match(/rotateX\(([-\d.]+)deg\)/)![1]);
@@ -16,6 +20,9 @@ test.describe('Пакеты: наклон карточки, светлое пя�
     expect(Math.abs(topLeftX)).toBeGreaterThan(0);
 
     await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.9, { steps: 5 });
+    await expect
+      .poll(async () => card.evaluate((el) => el.style.transform))
+      .toContain('rotateX');
     const bottomRight = await card.evaluate((el) => el.style.transform);
     const bottomRightX = parseFloat(bottomRight.match(/rotateX\(([-\d.]+)deg\)/)![1]);
     // Наклон должен переворачиваться между противоположными углами.
