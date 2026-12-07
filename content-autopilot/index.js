@@ -8,6 +8,7 @@ const { getPendingDecision } = require('./src/schedule');
 const { getReadiness } = require('./src/preflight');
 const { startApprovedAction } = require('./src/callback');
 const { notifyCancellation } = require('./src/cancellation');
+const { appendDecision } = require('./src/decision-log');
 const {
   beginHandoff,
   completeHandoff,
@@ -77,6 +78,13 @@ async function resolveApprove(pending) {
       }
     }
 
+    appendDecision({
+      postId: current.postId,
+      decision: 'approved',
+      note: 'Подтверждено кнопкой в Telegram; текст передан в SMMplanner вручную.',
+      source: 'telegram',
+    });
+
     return { status: 'approved_for_smmplanner', postId: current.postId };
   } finally {
     resolving.delete(pending.postId);
@@ -105,6 +113,13 @@ async function resolveCancel(pending) {
     if (!notification.notificationSent) {
       console.error('[content-autopilot] Cancellation is committed locally; Telegram confirmation was not delivered.');
     }
+
+    appendDecision({
+      postId: current.postId,
+      decision: 'cancelled',
+      note: 'Отменено кнопкой в Telegram.',
+      source: 'telegram',
+    });
 
     return { status: 'cancelled', postId: current.postId };
   } finally {
