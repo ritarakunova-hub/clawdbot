@@ -64,6 +64,21 @@ See DEPLOYMENT.md for Docker and native Node.js setup.
 
 A record with status `needs_review` is intentionally blocked from approval/retry. Check the private Telegram chat and the SMMplanner handoff manually first. Do not delete the state file or press a stale button to force another send. Record the verified outcome, then resolve the pending record through an explicit, reviewed operational procedure.
 
+### Resolving `needs_review`
+
+Use the CLI, not manual file deletion:
+
+```bash
+node scripts/resolve-pending.js status
+node scripts/resolve-pending.js resolve --decision=approved  --note="verified in SMMplanner"
+node scripts/resolve-pending.js resolve --decision=cancelled --note="client cancelled"
+```
+
+The command works only for `needs_review` and requires `--note`. Every decision is
+appended to `data/decisions.jsonl` (`DECISION_LOG_FILE` to override) with time,
+post id, decision and note; the log is append-only and is not deleted by the
+service. Without this step the content flow stays blocked.
+
 The states `creating_draft` and `handoff_dispatching` mean an external send may have started. On process restart they are converted to `needs_review`; no send is replayed.
 
 Do not add SMMplanner login credentials, VK tokens, or Telegram channel credentials to this service. Direct publishing has been removed.
