@@ -1,7 +1,13 @@
-# Сайт ещё черновик — совпадает с <meta name="robots" content="noindex, nofollow">
-# в Layout.astro и X-Robots-Tag в netlify.toml. Все три места хранят
-# одно и то же решение (не индексировать), поэтому меняются вместе.
-# TODO(Этап 14, SEO): открыть краулерам и добавить Sitemap: <домен>/sitemap.xml,
-# когда сайт будет готов к индексации и появится настоящий домен.
+# Сайт пока черновик. Запрет на индексацию продублирован в четырёх местах:
+#   1) taina-site-v2/src/layouts/Layout.astro — <meta name="robots" content="noindex, nofollow">
+#   2) netlify.toml (корень репозитория) — X-Robots-Tag = "noindex"
+#   3) этот файл — Disallow: /
+#   4) нет canonical/og:url и sitemap, пока нет домена
+# Снимать все четыре одновременно на этапе публикации (см. LAUNCH-PACK.md).
+# После снятия заменить на:
+#   User-agent: *
+#   Allow: /
+#   Sitemap: https://<домен>/sitemap.xml
+# и добавить @astrojs/sitemap + site в astro.config.mjs.
 User-agent: *
 Disallow: /

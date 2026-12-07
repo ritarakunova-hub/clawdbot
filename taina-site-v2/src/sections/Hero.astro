@@ -10,6 +10,7 @@ import { hero } from '@/content/copy';
       <p class="eyebrow">{hero.eyebrow}</p>
       <h1 id="hero-h1">{hero.title}</h1>
       <p class="lead">{hero.lead}</p>
+      <p class="clarify">{hero.clarify}</p>
       <div class="actions">
         <Button href="#contact">{hero.primaryCta}</Button>
         <Button href="#demo" variant="text">{hero.secondaryCta}</Button>
@@ -164,6 +165,15 @@ import { hero } from '@/content/copy';
     opacity: 0;
     transition: opacity 1.3s ease;
   }
+  .clarify {
+    margin-top: 0.9rem;
+    max-width: 34rem;
+    font-size: clamp(0.82rem, 1vw, 0.92rem);
+    line-height: 1.55;
+    color: var(--color-sand);
+    opacity: 0;
+    transition: opacity 1.3s ease;
+  }
 
   .actions {
     margin-top: 2rem;
@@ -230,6 +240,7 @@ import { hero } from '@/content/copy';
 
   .stage.on .eyebrow,
   .stage.on .lead,
+  .stage.on .clarify,
   .stage.on .actions,
   .stage.on .facts {
     opacity: 1;
@@ -240,6 +251,9 @@ import { hero } from '@/content/copy';
   }
   .stage.on .lead {
     transition-delay: 0.15s;
+  }
+  .stage.on .clarify {
+    transition-delay: 0.25s;
   }
   .stage.on .actions {
     transition-delay: 0.35s;
@@ -330,6 +344,10 @@ import { hero } from '@/content/copy';
       font-size: 0.92rem;
       margin-top: 0.9rem;
     }
+    .clarify {
+      font-size: 0.82rem;
+      margin-top: 0.7rem;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -339,6 +357,7 @@ import { hero } from '@/content/copy';
     }
     .eyebrow,
     .lead,
+    .clarify,
     .actions,
     .facts {
       transition: none;
@@ -349,6 +368,7 @@ import { hero } from '@/content/copy';
     }
     .eyebrow,
     .lead,
+    .clarify,
     .actions,
     .facts {
       opacity: 1;
@@ -366,6 +386,7 @@ import { hero } from '@/content/copy';
     }
     .hero .eyebrow,
     .hero .lead,
+    .hero .clarify,
     .hero .actions,
     .hero .facts {
       opacity: 1;

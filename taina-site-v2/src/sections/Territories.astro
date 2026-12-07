@@ -228,6 +228,12 @@ import { territories } from '@/content/copy';
 </script>
 
 <style>
+  /* Якорь #territories — единственный без отступа: без этого заголовок
+     уезжает под фиксированную шапку при переходе из меню. */
+  #territories {
+    scroll-margin-top: calc(var(--header-height) + 16px);
+  }
+
   .territories-scene {
     /* Без своей 3D-сцены — перекрываем общий холст сами (см. base.css). */
     background: var(--color-bg);

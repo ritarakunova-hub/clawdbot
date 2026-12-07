@@ -7,16 +7,19 @@ const app = express();
 app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
-// Необязательный секрет в URL вебхука, чтобы левые запросы не писали мусор в таблицу.
-// Если WEBHOOK_SECRET не задан — проверка пропускается (для первого теста).
+// Секрет в URL вебхука обязателен: без него вебхук выключен (fail-closed),
+// иначе любой запрос писал бы строки в таблицу и слал уведомления.
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || '';
 
 app.get('/health', (req, res) => {
-  res.status(200).json({ ok: true });
+  res.status(200).json({ ok: true, webhook: Boolean(WEBHOOK_SECRET) });
 });
 
 app.post('/webhook/netlify-lead', async (req, res) => {
-  if (WEBHOOK_SECRET && req.query.token !== WEBHOOK_SECRET) {
+  if (!WEBHOOK_SECRET) {
+    return res.status(503).json({ ok: false, error: 'webhook_disabled' });
+  }
+  if (req.query.token !== WEBHOOK_SECRET) {
     return res.status(401).json({ ok: false, error: 'unauthorized' });
   }
 
