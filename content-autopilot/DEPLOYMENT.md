@@ -37,6 +37,7 @@ Set these in the host's secret/environment settings. Never commit real values.
 | INTERNAL_API_SECRET | Yes | Separate random bearer secret for /check/now |
 | TIMEZONE | No | Defaults to Europe/Moscow |
 | CRON_SCHEDULE | No | Defaults to 0 9 * * * |
+| ENABLE_CRON | No | Defaults to false; set true only after the manual handoff is accepted |
 | PERSISTENT_DATA_DIR | Yes | Persistent volume root, `/data` |
 | PENDING_FILE | Yes | Must be inside PERSISTENT_DATA_DIR, e.g. `/data/pending.json` |
 | PORT | No | Defaults to 3000 |

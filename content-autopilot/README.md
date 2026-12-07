@@ -6,7 +6,7 @@ This service prepares TAINA posts from the content calendar, sends each draft to
 
 ## Workflow
 
-1. At the configured schedule (default 09:00 Europe/Moscow), the service looks for a calendar entry for the current date.
+1. Only when ENABLE_CRON=true (default alse): at the configured schedule (09:00 Europe/Moscow) the service looks for a calendar entry for the current date. With the default alse it never sends drafts by itself — use /check/now manually.
 2. If the entry contains final copy, the bot sends a review draft to the owner's private Telegram chat.
 3. The owner chooses:
    - **Approve for SMMplanner** — the bot sends a separate, copy-ready message containing the approved post, target platforms (Telegram + VK), the planned date, and a link to SMMplanner.
@@ -40,7 +40,7 @@ If SMMplanner provides an official API or a supported import format, a dedicated
 
 ## Schedule and deployment
 
-The service checks the current date using TIMEZONE (default Europe/Moscow) and runs on CRON_SCHEDULE (default 0 9 * * *).
+The service checks the current date using TIMEZONE (default Europe/Moscow) and runs on CRON_SCHEDULE (default 0 9 * * *) only when ENABLE_CRON=true.
 
 See DEPLOYMENT.md for Docker and native Node.js setup.
 
@@ -55,6 +55,7 @@ See DEPLOYMENT.md for Docker and native Node.js setup.
 | INTERNAL_API_SECRET | Yes | Bearer secret for /check/now |
 | TIMEZONE | No | Defaults to Europe/Moscow |
 | CRON_SCHEDULE | No | Defaults to 0 9 * * * |
+| ENABLE_CRON | No | Defaults to false; no automatic drafts until set to true |
 | PERSISTENT_DATA_DIR | Set by image | Persistent mount root; defaults to `/data` in Docker |
 | PENDING_FILE | Yes in production | JSON state file on the persistent volume |
 | PORT | Platform-defined | HTTP server port |
