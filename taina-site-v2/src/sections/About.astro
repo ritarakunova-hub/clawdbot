@@ -12,6 +12,14 @@ import { about } from '@/content/copy';
         <img class="avatar" src="/img/author.jpg" alt="Автор TAINA STUDIO" width="160" height="160" loading="lazy" />
         <div class="text">
           {about.paragraphs.map((paragraph) => <p class="measure">{paragraph}</p>)}
+          <ul class="facts">
+            {about.facts.map(([k, v]) => (
+              <li>
+                <span class="k">{k}</span>
+                <span class="v">{v}</span>
+              </li>
+            ))}
+          </ul>
           <p class="philosophy measure">«{about.philosophy}»</p>
         </div>
       </div>
@@ -70,6 +78,43 @@ import { about } from '@/content/copy';
     gap: var(--space-5);
     font-size: var(--text-lg);
     color: var(--color-sand);
+  }
+
+  .facts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    border-top: 1px solid var(--color-line);
+    padding-top: var(--space-5);
+  }
+
+  .facts li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .facts .k {
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    color: var(--color-gold);
+    letter-spacing: 0.02em;
+  }
+
+  .facts .v {
+    font-size: var(--text-sm);
+    color: var(--color-sand);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 640px) {
+    .facts {
+      grid-template-columns: 1fr;
+      text-align: left;
+    }
   }
 
   .philosophy {
