@@ -9,12 +9,43 @@ import Fit from '@/sections/Fit.astro';
 import Faq from '@/sections/Faq.astro';
 import About from '@/sections/About.astro';
 import Contact from '@/sections/Contact.astro';
+import { faq } from '@/content/faq';
+
+// Структурированные данные: организация, услуга и FAQ.
+// Домен и соцсети появятся после публикации — url/sameAs не выдумываем.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      name: 'TAINA Studio',
+      description: 'Авторская технологическая студия: AI-продукты, интеллектуальный поиск и автоматизация процессов.',
+      founder: { '@type': 'Person', name: 'Маргарита Ракунова' },
+    },
+    {
+      '@type': 'Service',
+      name: 'AI-разбор одного процесса',
+      serviceType: 'Консультация по автоматизации процесса',
+      description: '60 минут онлайн, резюме на две страницы: карта процесса, узкие места, до трёх рекомендаций.',
+      offers: { '@type': 'Offer', price: '5000', priceCurrency: 'RUB' },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faq.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: { '@type': 'Answer', text: item.answer },
+      })),
+    },
+  ],
+};
 ---
 
 <Layout
   title="TAINA — AI-продукты и автоматизация бизнеса"
   description="TAINA проектирует AI-продукты и автоматизацию бизнес-процессов. Начните с разбора одного процесса: 60 минут, письменное резюме и до трёх рекомендаций."
 >
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <Hero />
   <Problem />
   <Demo />
