@@ -21,7 +21,10 @@ import { about } from '@/content/copy';
             ))}
           </ul>
           <p class="philosophy measure">«{about.philosophy}»</p>
-          <a class="more" href="/portfolio">Что уже сделано →</a>
+          <div class="links">
+            <a class="more" href="/founder">Подробнее об основателе →</a>
+            <a class="more" href="/portfolio">Что уже сделано →</a>
+          </div>
         </div>
       </div>
     </div>
@@ -141,5 +144,11 @@ import { about } from '@/content/copy';
     text-decoration: none;
     border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
     width: fit-content;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
   }
 </style>
