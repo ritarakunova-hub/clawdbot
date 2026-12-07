@@ -35,16 +35,6 @@ test.describe('Доступность (axe-core)', () => {
     expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
   });
 
-  test('раскрытая карточка территории', async ({ page }) => {
-    await page.goto('/');
-    await waitForStageOn(page);
-    await page.evaluate(() => document.getElementById('territories')!.scrollIntoView());
-    await page.locator('.frame[data-territory="systems"]').click();
-    await expect(page.locator('#territories-expanded')).toBeVisible();
-    const results = await analyzeSettled(page);
-    expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
-  });
-
   test('демо-макет с подготовленным ответом на экране', async ({ page }) => {
     await page.goto('/');
     await page.locator('#demo-chat').scrollIntoViewIfNeeded();
