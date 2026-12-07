@@ -18,33 +18,12 @@ import Contact from '@/sections/Contact.astro';
 >
   <Hero />
   <Problem />
-  <Territories />
-  <About />
   <Demo />
-  <Project />
   <Packages />
+  <Territories />
   <Fit />
+  <Project />
+  <About />
   <Faq />
   <Contact />
 </Layout>
-
-<style is:global>
-  /* На телефоне цена и отсев поднимаются выше: до оффера доходит больше
-     людей. DOM-порядок не меняется — только визуальный, десктоп как был. */
-  @media (max-width: 719px) {
-    main {
-      display: flex;
-      flex-direction: column;
-    }
-    #hero { order: 1; }
-    #problem { order: 2; }
-    #fit { order: 3; }
-    #packages { order: 4; }
-    #demo { order: 5; }
-    #territories { order: 6; }
-    #about { order: 7; }
-    #project { order: 8; }
-    #faq { order: 9; }
-    #contact { order: 10; }
-  }
-</style>

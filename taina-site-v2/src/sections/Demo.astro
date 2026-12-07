@@ -77,7 +77,7 @@ const { people, questions, minutes, rate } = demo.roi.fields;
       </div>
     </div>
 
-    <div class="block" data-reveal>
+    <div class="block" id="calculator" data-reveal>
       <p class="eyebrow">{demo.roi.eyebrow}</p>
       <h3>{demo.roi.title}</h3>
       <p class="lede measure">{demo.roi.lede}</p>
@@ -420,6 +420,10 @@ const { people, questions, minutes, rate } = demo.roi.fields;
     margin-top: var(--space-8);
     padding-top: var(--space-8);
     border-top: 1px solid var(--color-line);
+  }
+
+  #calculator {
+    scroll-margin-top: calc(var(--header-height) + 24px);
   }
 
   .block-title {

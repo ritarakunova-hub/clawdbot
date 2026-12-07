@@ -41,9 +41,9 @@ test.describe('Контакт: прозрачный переход в офици
     await expect(nav).toBeHidden();
 
     await toggle.click();
-    await nav.getByRole('link', { name: 'Демо и калькулятор' }).click();
+    await nav.getByRole('link', { name: 'Калькулятор' }).click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(page).toHaveURL(/#demo$/);
+    await expect(page).toHaveURL(/#calculator$/);
   });
 
 });
