@@ -16,8 +16,17 @@ import { contact } from '@/content/copy';
           <Button href={channel.href} variant="outline">{channel.label}</Button>
         ))}
       </div>
+      <ol class="steps" data-reveal>
+        <li><b>Пишете</b> в Telegram или VK одним сообщением, какой процесс мешает.</li>
+        <li><b>Согласуем время</b> и что подготовить — обычно 10 минут переписки.</li>
+        <li>
+          <b>Оплата 5 000 ₽</b> после согласования времени, чек самозанятого. Дальше — 60 минут
+          онлайн и резюме на две страницы.
+        </li>
+      </ol>
       <p class="privacy-note">
-        На сайте нет формы сбора персональных данных и онлайн-оплаты. Напишите в сообщество TAINA во VK — обсудим задачу и согласуем следующий шаг.
+        На сайте нет формы сбора персональных данных и онлайн-оплаты. Напишите в Telegram
+        или в сообщество TAINA во VK — обсудим задачу и согласуем следующий шаг.
       </p>
     </div>
   </Container>
@@ -58,5 +67,21 @@ import { contact } from '@/content/copy';
     color: var(--color-sand);
     font-size: var(--text-sm);
     max-width: var(--measure);
+  }
+
+  .steps {
+    margin: var(--space-5) 0 0;
+    padding-left: 1.2em;
+    display: grid;
+    gap: var(--space-2);
+    max-width: var(--measure);
+    color: var(--color-sand);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  .steps b {
+    color: var(--color-ivory);
+    font-weight: 500;
   }
 </style>

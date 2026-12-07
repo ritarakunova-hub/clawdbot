@@ -1,7 +1,7 @@
 ---
 import Section from '@/components/Section.astro';
 import Container from '@/components/Container.astro';
-import { demo } from '@/content/copy';
+import { demo, contact } from '@/content/copy';
 
 const { people, questions, minutes, rate } = demo.roi.fields;
 ---
@@ -153,6 +153,9 @@ const { people, questions, minutes, rate } = demo.roi.fields;
       </div>
 
       <p class="note measure">{demo.roi.note} Формула использует 21 рабочий день в месяце. Это оценка текущих затрат времени, а не прогноз экономии или окупаемости от AI.</p>
+      <p class="roi-cta">
+        <a href={contact.channels[0].href}>Понравился расчёт? Написать в Telegram →</a>
+      </p>
     </div>
   </Container>
 </Section>
@@ -785,5 +788,16 @@ const { people, questions, minutes, rate } = demo.roi.fields;
     margin-top: var(--space-4);
     font-size: var(--text-sm);
     color: var(--color-sand);
+  }
+
+  .roi-cta {
+    margin-top: var(--space-4);
+  }
+
+  .roi-cta a {
+    font-size: var(--text-sm);
+    color: var(--color-gold);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
   }
 </style>
