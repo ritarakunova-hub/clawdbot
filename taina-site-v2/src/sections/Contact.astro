@@ -24,6 +24,10 @@ import { contact } from '@/content/copy';
           онлайн и резюме на две страницы.
         </li>
       </ol>
+      <p class="guarantee" data-reveal>
+        Если после разбора решите, что результата нет, — напишите в течение 7 дней, верну
+        5 000 ₽ полностью, без споров.
+      </p>
       <p class="privacy-note">
         На сайте нет формы сбора персональных данных и онлайн-оплаты. Напишите в Telegram
         или в сообщество TAINA во VK — обсудим задачу и согласуем следующий шаг.
@@ -67,6 +71,17 @@ import { contact } from '@/content/copy';
     color: var(--color-sand);
     font-size: var(--text-sm);
     max-width: var(--measure);
+  }
+
+  .guarantee {
+    margin-top: var(--space-4);
+    max-width: var(--measure);
+    padding: var(--space-3) var(--space-4);
+    border-left: 2px solid var(--color-gold);
+    color: var(--color-ivory);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    background: color-mix(in srgb, var(--color-surface) 45%, transparent);
   }
 
   .steps {
