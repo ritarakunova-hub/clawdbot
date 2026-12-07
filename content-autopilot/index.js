@@ -300,15 +300,21 @@ app.post('/telegram/webhook', (req, res) => {
   );
 });
 
-cron.schedule(
-  CRON_SCHEDULE,
-  () => {
-    checkAndSchedule().catch((err) => {
-      console.error('[content-autopilot] Scheduled check failed:', err.message);
-    });
-  },
-  { timezone: TIMEZONE }
-);
+// Планировщик выключен по умолчанию: сервис не должен начинать публиковать
+// сам после деплоя. Включается явно — ENABLE_CRON=true.
+if (process.env.ENABLE_CRON === 'true') {
+  cron.schedule(
+    CRON_SCHEDULE,
+    () => {
+      checkAndSchedule().catch((err) => {
+        console.error('[content-autopilot] Scheduled check failed:', err.message);
+      });
+    },
+    { timezone: TIMEZONE }
+  );
+} else {
+  console.log('[content-autopilot] Cron disabled (ENABLE_CRON is not "true").');
+}
 
 (function inspectPendingOnStartup() {
   const current = loadPending();
