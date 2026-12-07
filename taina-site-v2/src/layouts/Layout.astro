@@ -29,7 +29,17 @@ const jsonLd = [
     '@type': 'Organization',
     name: 'TAINA',
     description,
-    sameAs: ['https://vk.ru/tainastudio'],
+    sameAs: ['https://vk.ru/tainastudio', 'https://t.me/RitaRakunova'],
+    founder: { '@type': 'Person', name: 'Маргарита Ракунова' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: 'AI-разбор одного процесса',
+    serviceType: 'Консультация по автоматизации процесса',
+    description:
+      '60 минут онлайн, резюме на две страницы: карта процесса, узкие места, до трёх рекомендаций.',
+    offers: { '@type': 'Offer', price: '5000', priceCurrency: 'RUB' },
   },
   {
     '@context': 'https://schema.org',
