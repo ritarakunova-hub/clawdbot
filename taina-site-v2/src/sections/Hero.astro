@@ -350,6 +350,14 @@ import { hero } from '@/content/copy';
     }
   }
 
+  /* На телефоне сцена короче: 340vh — это почти четыре экрана пустой
+     прокрутки до первого содержательного блока. */
+  @media (max-width: 719px) {
+    .hero {
+      height: 240vh;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .hero {
       height: 100vh;
