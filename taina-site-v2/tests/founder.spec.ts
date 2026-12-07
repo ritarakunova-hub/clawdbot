@@ -5,15 +5,16 @@ test.describe('Страница основателя', () => {
     await page.goto('/founder');
 
     await expect(page.locator('h1')).toContainText('технологии приносили реальную пользу');
-    await expect(page.locator('.name')).toHaveText('Рита Кунова');
+    await expect(page.locator('.name')).toHaveText('Маргарита Ракунова');
     await expect(page.locator('.role')).toContainText('Основатель TAINA Studio');
 
-    // Опыт: образование, AI-разработка, хакатон.
+    // Опыт: образование, AI-разработка, хакатон и победа — отдельными карточками.
     const experience = page.locator('.experience li');
-    await expect(experience).toHaveCount(5);
+    await expect(experience).toHaveCount(6);
     await expect(experience.filter({ hasText: 'СПбГИК' })).toHaveCount(1);
     await expect(experience.filter({ hasText: 'EmbeddingsGigaR' })).toHaveCount(1);
     await expect(experience.filter({ hasText: 'Меганом' })).toHaveCount(1);
+    await expect(experience.filter({ hasText: 'Лучшее творческое решение' })).toHaveCount(1);
 
     // Проекты со статусами, а не как готовые продукты.
     const projects = page.locator('.project');

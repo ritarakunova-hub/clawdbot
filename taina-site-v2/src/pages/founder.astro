@@ -27,8 +27,13 @@ const experience = [
   },
   {
     label: 'Хакатон',
-    value: 'Академия «Меганом» · 2026',
-    text: 'AI-хакатон арт-кластера «Таврида»: победитель в номинации «Лучшее творческое решение».',
+    value: 'Академия «Меганом» · май 2026',
+    text: 'Участие в AI-хакатоне Академии творческих индустрий «Меганом» (арт-кластер «Таврида»).',
+  },
+  {
+    label: 'Победа',
+    value: 'Лучшее творческое решение',
+    text: 'Победа в хакатоне: жюри отметило лучшее творческое решение.',
   },
 ];
 
@@ -79,8 +84,8 @@ const principles = [
 ---
 
 <Layout
-  title="Основатель — Рита Кунова · TAINA Studio"
-  description="Рита Кунова — основатель TAINA Studio: AI-продукты, интеллектуальный поиск и автоматизация процессов. Образование, практический опыт, проекты и принципы работы."
+  title="Основатель — Маргарита Ракунова · TAINA Studio"
+  description="Маргарита Ракунова — основатель TAINA Studio: AI-продукты, интеллектуальный поиск и автоматизация процессов. Образование, практический опыт, проекты и принципы работы."
 >
   <Section id="founder" label="Основатель">
     <Container>
@@ -91,7 +96,7 @@ const principles = [
             За TAINA стоит человек, которому важно, чтобы технологии приносили реальную пользу.
           </h1>
           <div class="identity" data-reveal>
-            <p class="name">Рита Кунова</p>
+            <p class="name">Маргарита Ракунова</p>
             <p class="role">Основатель TAINA Studio · AI Product &amp; Automation</p>
           </div>
           <div class="intro-actions" data-reveal>
@@ -103,12 +108,12 @@ const principles = [
         <figure class="portrait" data-reveal>
           <img
             src="/img/founder.jpg"
-            alt="Рита Кунова, основатель TAINA Studio"
+            alt="Маргарита Ракунова, основатель TAINA Studio"
             width="783"
             height="986"
             loading="eager"
           />
-          <figcaption>Рита Кунова · основатель TAINA Studio</figcaption>
+          <figcaption>Маргарита Ракунова · основатель TAINA Studio</figcaption>
         </figure>
       </div>
 
@@ -116,7 +121,7 @@ const principles = [
         <div class="bio-main">
           <h2 data-reveal>Как я пришла к технологиям</h2>
           <p data-reveal class="lead-paragraph">
-            Я — Рита Кунова, основатель TAINA Studio. Мой профессиональный путь начался с работы
+            Я — Маргарита Ракунова, основатель TAINA Studio. Мой профессиональный путь начался с работы
             с людьми, клиентским сервисом и организацией бизнес-процессов.
           </p>
           <p data-reveal>
@@ -133,7 +138,7 @@ const principles = [
           </p>
           <p data-reveal>
             В мае 2026 года участвовала в AI-хакатоне Академии творческих индустрий «Меганом»
-            (арт-кластер «Таврида») и стала победителем в номинации «Лучшее творческое решение».
+            (арт-кластер «Таврида»). Победа — отдельно: лучшее творческое решение хакатона.
           </p>
           <p data-reveal>
             Сейчас развиваю TAINA как технологическую студию, объединяющую продуктовый подход,
@@ -357,12 +362,6 @@ const principles = [
   .experience li {
     background: var(--color-bg);
     padding: var(--space-5);
-  }
-
-  /* Пятая карточка занимает всю ширину: пять элементов в сетке 2×N
-     иначе оставляют пустую клетку. */
-  .experience li:last-child {
-    grid-column: 1 / -1;
   }
 
   .experience .label {
