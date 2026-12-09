@@ -39,8 +39,9 @@ const cases = [
       'JSON backup, импорт и merge, CSV, XLSX, печать/PDF',
       'Защита данных: атомарная запись, валидация импорта, блокировка вкладок',
     ],
-    verified: 'сборка; 13 unit-файлов — импорт, целостность, merge, CSV, XLSX, отчёты',
-    missing: 'Хостинг и ручная приёмка на устройствах; браузерные тесты доступны только в CI',
+    verified: 'сборка; 14 unit-файлов — импорт, целостность, merge, CSV, XLSX, отчёты',
+    missing: 'Ручная приёмка на устройствах; браузерные тесты доступны только в CI',
+    demo: 'https://ritarakunova-hub.github.io/taina-knowledge-map/',
   },
   {
     n: '03',
@@ -162,6 +163,11 @@ const cases = [
 
               <p class="verified"><b>Проверено:</b> {item.verified}</p>
               <p class="missing"><b>Не подключено:</b> {item.missing}</p>
+              {'demo' in item && (
+                <a class="demo" href={item.demo} target="_blank" rel="noopener">
+                  Открыть демо →
+                </a>
+              )}
             </article>
           ))
         }
@@ -298,6 +304,15 @@ const cases = [
   .missing b {
     color: var(--color-ivory);
     font-weight: 500;
+  }
+
+  .demo {
+    display: inline-block;
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-gold);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
   }
 
   .actions {

@@ -45,6 +45,7 @@ const projects = [
     how: 'Карта источников, процессов, пробелов и ответственных. Локальное хранение в браузере, без сервера и аккаунтов.',
     tech: ['React', 'TypeScript', 'IndexedDB'],
     href: '/portfolio',
+    demo: 'https://ritarakunova-hub.github.io/taina-knowledge-map/',
   },
   {
     name: 'TAINA SMM Automation',
@@ -189,6 +190,11 @@ const principles = [
               </div>
             </dl>
             <a class="project-link" href={project.href}>Смотреть в портфолио →</a>
+            {'demo' in project && (
+              <a class="project-demo" href={project.demo} target="_blank" rel="noopener">
+                Открыть демо →
+              </a>
+            )}
           </article>
         ))}
       </div>
@@ -455,6 +461,14 @@ const principles = [
     color: var(--color-gold);
     text-decoration: none;
     border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
+  }
+
+  .project-demo {
+    display: inline-block;
+    margin-top: var(--space-4);
+    margin-left: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-gold);
   }
 
   .fine {
