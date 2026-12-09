@@ -453,6 +453,40 @@ async function main() {
     console.log('OK: decision log appends entries');
   }
 
+  // 17. CLI resolves only needs_review and requires an explicit note.
+  {
+    const { execFileSync } = require('node:child_process');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'smm-cli-'));
+    const pendingFile = path.join(dir, 'pending.json');
+    const logFile = path.join(dir, 'decisions.jsonl');
+    fs.writeFileSync(pendingFile, JSON.stringify({
+      postId: '2026-12-10', text: 'Тест', status: 'needs_review', createdAt: new Date().toISOString(),
+    }));
+    const env = { ...process.env, PENDING_FILE: pendingFile, DECISION_LOG_FILE: logFile };
+    const script = path.join(__dirname, '..', 'scripts', 'resolve-pending.js');
+
+    const status = execFileSync(process.execPath, [script, 'status'], { env, encoding: 'utf8' });
+    assert.match(status, /needs_review/);
+
+    let withoutNoteFailed = false;
+    try {
+      execFileSync(process.execPath, [script, 'resolve', '--decision=approved'], { env, encoding: 'utf8', stdio: 'pipe' });
+    } catch {
+      withoutNoteFailed = true;
+    }
+    assert.equal(withoutNoteFailed, true, 'resolve must require --note');
+
+    execFileSync(process.execPath, [script, 'resolve', '--decision=approved', '--note=checked'], { env, encoding: 'utf8' });
+    assert.equal(fs.existsSync(pendingFile), false);
+    assert.match(fs.readFileSync(logFile, 'utf8'), /approved/);
+
+    const second = execFileSync(process.execPath, [script, 'resolve', '--decision=approved', '--note=again'], { env, encoding: 'utf8' });
+    assert.match(second, /Ожидающих черновиков нет/);
+    assert.equal(fs.readFileSync(logFile, 'utf8').trim().split('\n').length, 1, 'no duplicate decision entries');
+    fs.rmSync(dir, { recursive: true, force: true });
+    console.log('OK: resolve CLI requires note and does not duplicate decisions');
+  }
+
   clearPending();
   console.log('\nAll Content Autopilot checks passed.');
 }
