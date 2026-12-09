@@ -1,0 +1,345 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Section from '@/components/Section.astro';
+import Container from '@/components/Container.astro';
+import Button from '@/components/Button.astro';
+import { contact } from '@/content/copy';
+---
+
+<Layout
+  title="Пример резюме после AI-разбора — TAINA"
+  description="Как выглядит результат AI-разбора процесса: карта шагов, узкие места, разделение фактов и гипотез, до трёх рекомендаций и следующий шаг."
+>
+  <Section id="sample" label="Пример резюме">
+    <Container>
+      <div class="intro">
+        <p class="eyebrow" data-reveal>Результат разбора</p>
+        <h1 data-reveal>Так выглядит резюме после встречи</h1>
+        <p class="lede" data-reveal>
+          Две страницы: как устроен процесс, где теряется время, что подтверждено, а что ещё
+          нужно проверить, и до трёх рекомендаций — что делать первым.
+        </p>
+        <p class="fine" data-reveal>
+          Демонстрационный макет. Компания, цифры и детали обобщены: это пример структуры,
+          а не клиентский кейс.
+        </p>
+      </div>
+
+      <article class="paper" data-reveal>
+        <header class="paper-head">
+          <div class="mark">TAINA<span>STUDIO</span></div>
+          <div class="meta">
+            <b>AI-разбор процесса</b>
+            Резюме по итогам встречи
+            <br />Демонстрационный макет
+          </div>
+        </header>
+
+        <h2>Обработка входящей заявки: <em>где теряется время</em></h2>
+        <p class="sub">
+          Обобщённый пример на основе типового процесса в компании B2B-услуг (около 25 человек).
+          Названия, цифры и детали условны.
+        </p>
+
+        <h3><span>01</span>Как устроен процесс</h3>
+        <ol>
+          <li>Заявка приходит в почту или мессенджер и попадает к менеджеру.</li>
+          <li>Менеджер уточняет задачу у клиента, иногда — в несколько сообщений.</li>
+          <li>Готовит предложение: ищет шаблон, актуальный прайс и прошлые письма.</li>
+          <li>Согласует цену и сроки с руководителем.</li>
+          <li>Передаёт задачу исполнителю и вносит данные в CRM и таблицу.</li>
+        </ol>
+
+        <h3><span>02</span>Где теряется время</h3>
+        <table>
+          <thead>
+            <tr><th>Шаг</th><th>Что происходит</th><th>Тип потерь</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>3</td><td>Поиск актуальной версии прайса и шаблона в переписке и папках</td><td>Поиск и повторный ввод</td></tr>
+            <tr><td>4</td><td>Ожидание согласования, если руководитель занят</td><td>Ожидание</td></tr>
+            <tr><td>5</td><td>Данные вносятся дважды: в CRM и таблицу</td><td>Дублирование</td></tr>
+          </tbody>
+        </table>
+
+        <h3><span>03</span>Что подтверждено, а что требует проверки</h3>
+        <div class="two">
+          <div>
+            <p class="tag fact">факт</p>
+            <ul>
+              <li>Прайс существует в трёх версиях.</li>
+              <li>Согласование идёт в личных сообщениях.</li>
+              <li>Данные вносятся в две системы.</li>
+            </ul>
+          </div>
+          <div>
+            <p class="tag hyp">гипотеза</p>
+            <ul>
+              <li>Сколько заявок в неделю и сколько времени уходит на каждую.</li>
+              <li>Какая доля задержек — из-за согласования, а не из-за клиента.</li>
+              <li>Кто пользуется таблицей, кроме менеджера.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3><span>04</span>До трёх рекомендаций</h3>
+        <ol>
+          <li><b>Единый источник прайса и шаблона.</b> Одна ссылка, один владелец, дата обновления. Без технологий.</li>
+          <li><b>Правило согласования.</b> Зафиксировать, до какой суммы менеджер решает сам и за какое время отвечает руководитель.</li>
+          <li><b>Автоматизация переноса данных.</b> Только после первых двух шагов: иначе система будет быстрее дублировать ошибки.</li>
+        </ol>
+
+        <h3><span>05</span>Следующий шаг</h3>
+        <p>
+          Прежде чем обсуждать интеграции: две недели замерять частоту заявок и время на шаги 3–5.
+          С этими данными можно посчитать, что даст автоматизация и стоит ли она затрат.
+        </p>
+
+        <h3><span>06</span>Ограничения</h3>
+        <ul>
+          <li>Встреча 60 минут: процесс описан со слов участников, без доступа к системам.</li>
+          <li>Нет измерения времени — оценки качественные.</li>
+          <li>Разбор не включает разработку, интеграции и внедрение.</li>
+        </ul>
+
+        <footer class="paper-foot">
+          <span>TAINA Studio · пример резюме</span>
+          <span>макет · не кейс</span>
+        </footer>
+      </article>
+
+      <div class="actions" data-reveal>
+        <Button href="/sample/TAINA-primer-rezume.pdf">Скачать PDF</Button>
+        {contact.channels.map((c) => <Button href={c.href} variant="outline">{c.label}</Button>)}
+      </div>
+
+      <p class="fine" data-reveal>
+        После настоящего разбора в резюме будут ваши шаги, ваши узкие места и ваши три
+        рекомендации. Структура останется такой же.
+      </p>
+    </Container>
+  </Section>
+</Layout>
+
+<style>
+  .intro {
+    max-width: var(--measure);
+  }
+
+  .eyebrow {
+    color: var(--color-gold);
+    font-size: var(--text-sm);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin-top: var(--space-2);
+    font-size: var(--text-2xl);
+  }
+
+  .lede {
+    margin-top: var(--space-4);
+    color: var(--color-sand);
+    font-size: var(--text-lg);
+  }
+
+  .fine {
+    margin-top: var(--space-3);
+    color: var(--color-sand);
+    font-size: var(--text-sm);
+    max-width: var(--measure);
+  }
+
+  .paper {
+    scroll-margin-top: calc(var(--header-height) + 24px);
+    margin-top: var(--space-6);
+    max-width: 820px;
+    padding: clamp(24px, 4vw, 56px);
+    background: #f4ebdc;
+    color: #2a1e1c;
+    border: 1px solid rgba(185, 146, 78, 0.5);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  }
+
+  .paper-head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    align-items: flex-start;
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid rgba(90, 26, 34, 0.25);
+  }
+
+  .mark {
+    font-family: var(--font-serif);
+    font-size: 1.6rem;
+    letter-spacing: 0.16em;
+    color: #3a1d20;
+  }
+
+  .mark span {
+    display: block;
+    font-family: var(--font-sans, Inter, sans-serif);
+    font-size: 0.55rem;
+    letter-spacing: 0.34em;
+    color: #6b4f3f;
+    margin-top: 2px;
+  }
+
+  .meta {
+    text-align: right;
+    font-family: var(--font-sans, Inter, sans-serif);
+    font-size: 0.7rem;
+    line-height: 1.7;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6b4f3f;
+  }
+
+  .meta b {
+    display: block;
+    color: #5a1a22;
+    font-weight: 500;
+  }
+
+  .paper h2 {
+    margin-top: var(--space-5);
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    line-height: 1.1;
+    color: #2a1e1c;
+  }
+
+  .paper h2 em {
+    font-style: italic;
+    color: #5a1a22;
+  }
+
+  .sub {
+    margin-top: var(--space-3);
+    font-family: var(--font-sans, Inter, sans-serif);
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: #4a3a33;
+  }
+
+  .paper h3 {
+    margin-top: var(--space-5);
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 1.2rem;
+    color: #3a1d20;
+  }
+
+  .paper h3 span {
+    font-family: var(--font-sans, Inter, sans-serif);
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    color: #8f1024;
+    margin-right: 10px;
+    vertical-align: middle;
+  }
+
+  .paper p,
+  .paper li {
+    font-family: var(--font-sans, Inter, sans-serif);
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: #3b2c27;
+  }
+
+  .paper ol,
+  .paper ul {
+    margin-top: var(--space-2);
+    padding-left: 1.2em;
+    display: grid;
+    gap: 6px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: var(--space-2);
+  }
+
+  th,
+  td {
+    text-align: left;
+    font-family: var(--font-sans, Inter, sans-serif);
+    font-size: 0.8rem;
+    line-height: 1.45;
+    padding: 9px 8px;
+    border-bottom: 1px solid rgba(90, 26, 34, 0.16);
+    vertical-align: top;
+  }
+
+  th {
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6b4f3f;
+    font-weight: 500;
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    margin-top: var(--space-2);
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: var(--font-sans, Inter, sans-serif);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .tag.fact {
+    color: #3b5d3a;
+    border: 1px solid rgba(59, 93, 58, 0.45);
+  }
+
+  .tag.hyp {
+    color: #6b4f3f;
+    border: 1px solid rgba(138, 106, 85, 0.45);
+  }
+
+  .paper-foot {
+    margin-top: var(--space-5);
+    padding-top: var(--space-3);
+    border-top: 1px solid rgba(90, 26, 34, 0.2);
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-family: var(--font-sans, Inter, sans-serif);
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #6b4f3f;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  @media (max-width: 719px) {
+    .two {
+      grid-template-columns: 1fr;
+    }
+    .paper-head {
+      flex-direction: column;
+    }
+    .meta {
+      text-align: left;
+    }
+  }
+</style>

@@ -1,0 +1,80 @@
+---
+import Section from '@/components/Section.astro';
+import Container from '@/components/Container.astro';
+import { faq } from '@/content/faq';
+---
+
+<Section id="faq" label="Вопросы и ответы">
+  <Container>
+    <div class="intro">
+      <h2 data-reveal>Вопросы, которые задают до разбора</h2>
+      <p class="lede" data-reveal>
+        Коротко о деньгах, результате и том, что будет после встречи.
+      </p>
+    </div>
+
+    <div class="list" data-reveal>
+      {
+        faq.map((item) => (
+          <details class="item">
+            <summary>{item.question}</summary>
+            <p>{item.answer}</p>
+          </details>
+        ))
+      }
+    </div>
+  </Container>
+</Section>
+
+<style>
+  .intro {
+    max-width: var(--measure);
+  }
+
+  h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .lede {
+    margin-top: var(--space-4);
+    color: var(--color-sand);
+  }
+
+  .list {
+    margin-top: var(--space-6);
+    max-width: var(--measure);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .item {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  summary {
+    cursor: pointer;
+    padding-block: var(--space-4);
+    color: var(--color-ivory);
+    font-size: var(--text-lg);
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '+';
+    float: right;
+    color: var(--color-gold);
+    font-weight: 400;
+  }
+
+  .item[open] summary::after {
+    content: '−';
+  }
+
+  .item p {
+    margin: 0 0 var(--space-5);
+    color: var(--color-sand);
+  }
+</style>

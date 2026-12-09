@@ -1,0 +1,13 @@
+# Сайт пока черновик. Запрет на индексацию продублирован в четырёх местах:
+#   1) taina-site-v2/src/layouts/Layout.astro — <meta name="robots" content="noindex, nofollow">
+#   2) netlify.toml (корень репозитория) — X-Robots-Tag = "noindex"
+#   3) этот файл — Disallow: /
+#   4) нет canonical/og:url и sitemap, пока нет домена
+# Снимать все четыре одновременно на этапе публикации (см. LAUNCH-PACK.md).
+# После снятия заменить на:
+#   User-agent: *
+#   Allow: /
+#   Sitemap: https://<домен>/sitemap.xml
+# и добавить @astrojs/sitemap + site в astro.config.mjs.
+User-agent: *
+Disallow: /

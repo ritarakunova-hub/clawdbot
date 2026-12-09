@@ -22,7 +22,11 @@ app.get('/health', (req, res) => res.status(200).json({ ok: true }));
 // чтобы случайный человек в интернете не мог жать "Найти лидов" за ваш счёт.
 // Если APP_USERNAME/APP_PASSWORD не заданы — защита выключена (только для локальных тестов).
 function requireAuth(req, res, next) {
-  if (!APP_USERNAME || !APP_PASSWORD) return next();
+  // Fail-closed: без логина и пароля сервис не должен работать вовсе —
+  // иначе любой в интернете может запускать платный пайплайн.
+  if (!APP_USERNAME || !APP_PASSWORD) {
+    return res.status(503).send('Сервис выключен: не заданы APP_USERNAME и APP_PASSWORD');
+  }
 
   const header = req.headers.authorization || '';
   const [, encoded] = header.split(' ');

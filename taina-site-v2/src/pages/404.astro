@@ -1,0 +1,57 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Section from '@/components/Section.astro';
+import Container from '@/components/Container.astro';
+import Button from '@/components/Button.astro';
+---
+
+<Layout
+  title="Страница не найдена — TAINA"
+  description="Такой страницы нет. Вернитесь на главную или напишите во VK."
+>
+  <Section id="not-found" label="Страница не найдена">
+    <Container>
+      <div class="wrap">
+        <p class="eyebrow" data-reveal>404</p>
+        <h1 data-reveal>Такой страницы нет</h1>
+        <p class="lede" data-reveal>
+          Возможно, ссылка устарела. На главной есть оффер, пример резюме и ответы на вопросы.
+        </p>
+        <div class="actions" data-reveal>
+          <Button href="/">На главную</Button>
+          <Button href="https://vk.ru/tainastudio" variant="outline">Написать во VK</Button>
+        </div>
+      </div>
+    </Container>
+  </Section>
+</Layout>
+
+<style>
+  .wrap {
+    max-width: 640px;
+  }
+
+  .eyebrow {
+    color: var(--color-gold);
+    font-size: var(--text-sm);
+    letter-spacing: 0.14em;
+  }
+
+  h1 {
+    margin-top: var(--space-3);
+    font-size: var(--text-2xl);
+  }
+
+  .lede {
+    margin-top: var(--space-4);
+    color: var(--color-sand);
+    font-size: var(--text-lg);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+</style>

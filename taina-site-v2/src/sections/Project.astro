@@ -1,0 +1,58 @@
+---
+import Section from '@/components/Section.astro';
+import Container from '@/components/Container.astro';
+import { project } from '@/content/copy';
+---
+
+<Section id="project" label={project.title}>
+  <Container>
+    <div class="project-grid">
+      <div>
+        <p class="eyebrow">{project.case.eyebrow}</p>
+        <h2>{project.case.title}</h2>
+        <p class="lede">{project.case.lede}</p>
+        <div class="steps">
+          {project.case.cells.map((cell, i) => (
+            <article class="step" data-reveal style={`--reveal-delay: ${i * 80}ms`}>
+              <p class="k">{cell.label}</p>
+              <p>{cell.text}</p>
+            </article>
+          ))}
+        </div>
+        <p class="fine">{project.case.foot}</p>
+      </div>
+      <div class="reveal-art" aria-hidden="true">
+        <span class="reveal-sheet sheet-a"></span>
+        <span class="reveal-sheet sheet-b"></span>
+        <span class="reveal-sheet sheet-c"></span>
+        <span class="reveal-diamond"></span>
+        <span class="reveal-eye eye-a"></span>
+        <span class="reveal-eye eye-b"></span>
+      </div>
+    </div>
+  </Container>
+</Section>
+
+<style>
+  .project-grid { display:grid; grid-template-columns:1.1fr .9fr; gap:clamp(28px,6vw,88px); align-items:center; }
+  .eyebrow { color:var(--color-gold); font:var(--text-sm) var(--font-sans); letter-spacing:.1em; text-transform:uppercase; }
+  h2 { margin-top:var(--space-3); font-size:var(--text-2xl); max-width:18ch; }
+  .lede { color:var(--color-sand); font-size:var(--text-lg); margin-top:var(--space-4); max-width:56ch; }
+  .steps { display:grid; gap:0; margin-top:var(--space-6); border-top:1px solid var(--color-line); }
+  .step { display:grid; grid-template-columns:130px 1fr; gap:var(--space-4); padding:var(--space-4) 0; border-bottom:1px solid var(--color-line); }
+  .k { color:var(--color-gold); font:var(--text-xs) var(--font-sans); letter-spacing:.08em; text-transform:uppercase; }
+  .step p:last-child { color:var(--color-sand); }
+  .fine { margin-top:var(--space-4); color:var(--color-sand); font-size:var(--text-xs); }
+  .reveal-art { position:relative; min-height:420px; display:grid; place-items:center; isolation:isolate; }
+  .reveal-art::before { content:""; position:absolute; inset:12%; border-radius:50%; background:radial-gradient(circle,rgba(142,42,59,.20),transparent 68%); filter:blur(8px); }
+  .reveal-sheet { position:absolute; width:52%; height:64%; border:1px solid rgba(212,175,55,.42); background:linear-gradient(145deg,rgba(237,232,219,.07),rgba(26,26,31,.32)); box-shadow:0 24px 70px rgba(0,0,0,.4); transform:rotate(-13deg); }
+  .sheet-a { transform:translate(-23px,15px) rotate(-17deg); }
+  .sheet-b { transform:translate(12px,-8px) rotate(8deg); border-color:rgba(226,44,52,.42); }
+  .sheet-c { transform:translate(33px,24px) rotate(17deg); }
+  .reveal-diamond { position:absolute; top:14%; left:48%; width:54px; height:76px; background:linear-gradient(145deg,#edc9a0,#e22c34 55%,#8f1d24); clip-path:polygon(50% 0,100% 36%,50% 100%,0 36%); filter:drop-shadow(0 0 15px rgba(226,44,52,.65)); animation:diamond-float 5s ease-in-out infinite; }
+  .reveal-eye { position:absolute; bottom:21%; width:8px; height:16px; border-radius:50%; background:#d4af37; box-shadow:0 0 16px #d4af37; }
+  .eye-a { left:44%; } .eye-b { left:52%; }
+  @keyframes diamond-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-9px); } }
+  @media(max-width:760px) { .project-grid { grid-template-columns:1fr; } .reveal-art { min-height:260px; order:-1; } .step { grid-template-columns:1fr; gap:6px; } }
+  @media(prefers-reduced-motion:reduce) { .reveal-diamond { animation:none; } .reveal-art::before { filter:none; } }
+</style>

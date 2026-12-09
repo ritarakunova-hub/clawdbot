@@ -1,0 +1,88 @@
+name: TAINA Rich Site Candidate
+
+on:
+  pull_request:
+    paths:
+      - "taina-site-v2/**"
+      - "netlify.toml"
+      - ".github/workflows/taina-rich-site.yml"
+  push:
+    branches:
+      - "release/taina-rich-site-clean"
+    paths:
+      - "taina-site-v2/**"
+      - "netlify.toml"
+      - ".github/workflows/taina-rich-site.yml"
+
+concurrency:
+  group: taina-rich-site-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: taina-site-v2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate Netlify TOML
+        run: python -c "import tomllib; tomllib.load(open('../netlify.toml', 'rb'))"
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: taina-site-v2/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Dependency audit gate
+        run: |
+          npm audit
+          npm audit --omit=dev
+      - name: Dependency security report
+        run: |
+          npm audit --json > /tmp/taina-audit-all.json || true
+          npm audit --omit=dev --json > /tmp/taina-audit-production.json || true
+          node <<'NODE'
+          const fs = require('node:fs');
+          for (const [label, path] of [
+            ['all dependencies', '/tmp/taina-audit-all.json'],
+            ['production dependencies', '/tmp/taina-audit-production.json'],
+          ]) {
+            let report = {};
+            try {
+              report = JSON.parse(fs.readFileSync(path, 'utf8'));
+            } catch {
+              console.log(label + ': audit report unavailable');
+              continue;
+            }
+            console.log(label + ':', JSON.stringify(report.metadata?.vulnerabilities ?? {}));
+            for (const [name, issue] of Object.entries(report.vulnerabilities ?? {})) {
+              const advisories = (issue.via ?? [])
+                .filter((entry) => typeof entry === 'object')
+                .map(({ title, url, range }) => ({ title, url, range }));
+              console.log(JSON.stringify({
+                name,
+                severity: issue.severity,
+                range: issue.range,
+                fixAvailable: issue.fixAvailable,
+                advisories,
+              }));
+            }
+          }
+          NODE
+      - name: Astro build
+        run: npm run build
+      - name: Type and Astro checks
+        run: npm run check
+      - name: Lint
+        run: npm run lint
+      - name: Contrast
+        run: npm run contrast
+      - name: Playwright
+        run: npx playwright install --with-deps chromium && npm test

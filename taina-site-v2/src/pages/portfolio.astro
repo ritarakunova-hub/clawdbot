@@ -1,0 +1,316 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Section from '@/components/Section.astro';
+import Container from '@/components/Container.astro';
+import Button from '@/components/Button.astro';
+
+const cases = [
+  {
+    n: '01',
+    title: 'TAINA Website',
+    status: 'Проверено в CI',
+    task: 'Собрать сайт студии, который честно объясняет первый шаг и не обещает лишнего.',
+    problem:
+      'Прежние версии описывали подход, а не результат; часть текстов устарела и противоречила коду.',
+    architecture:
+      'Статический сайт на Astro: контент отдельно от вёрстки, 3D-сцена с fallback, доступность и reduced-motion как обязательные уровни.',
+    tech: ['Astro', 'TypeScript', 'Three.js', 'CSS-токены', 'Playwright', 'Netlify', 'GitHub Actions'],
+    done: [
+      'Графический первый экран с ромбом и статичным fallback',
+      'Демо-сценарии, калькулятор времени, отсев',
+      'Коммерческий текст: оффер 5 000 ₽, FAQ, отсев, сравнение, чек-лист',
+      'Документация синхронизирована с кодом',
+    ],
+    verified: 'build, check, lint, контраст 7/7 AA; 29 Playwright — в CI; два preview собраны',
+    missing: 'Форма заявки и оплата не подключены; production не менялся, noindex включён',
+  },
+  {
+    n: '02',
+    title: 'TAINA Knowledge Map',
+    status: 'Проверено unit-тестами',
+    task: 'Дать руководителю способ увидеть, готовы ли знания и процессы к внедрению AI.',
+    problem: 'Знания живут в головах и файлах; перед автоматизацией непонятно, что чинить первым.',
+    architecture:
+      'Local-first SPA: React + IndexedDB, без сервера и аккаунтов; диагностика по семи измерениям процесса и девяти группам материалов.',
+    tech: ['React', 'TypeScript', 'Vite', 'IndexedDB', 'Playwright', 'Node test runner'],
+    done: [
+      'Карта компании: процессы, источники, документы, проблемы, зависимости',
+      'Управленческий отчёт и три первоочередных действия',
+      'JSON backup, импорт и merge, CSV, XLSX, печать/PDF',
+      'Защита данных: атомарная запись, валидация импорта, блокировка вкладок',
+    ],
+    verified: 'сборка; 13 unit-файлов — импорт, целостность, merge, CSV, XLSX, отчёты',
+    missing: 'Хостинг и ручная приёмка на устройствах; браузерные тесты доступны только в CI',
+  },
+  {
+    n: '03',
+    title: 'SMM Automation',
+    status: 'Проверено unit и smoke',
+    task: 'Снять с владельца рутину согласования публикаций.',
+    problem: 'Черновики теряются в переписке; повторная отправка создаёт дубли.',
+    architecture:
+      'Сервис на Node.js: cron читает календарь, присылает черновик в личный Telegram, после согласования отдаёт текст для SMMplanner. Публикует только SMMplanner.',
+    tech: ['Node.js', 'Express', 'node-cron', 'Telegram Bot API', 'Docker', 'GitHub Actions'],
+    done: [
+      'Согласование и отмена с привязкой к точному сообщению',
+      'Состояния creating_draft / handoff_dispatching / needs_review',
+      'Защита от двойной отправки и неоднозначных ответов',
+      'Fail-closed проверка persistent-хранилища',
+    ],
+    verified: '8/8 unit/safety, 4/4 HTTP smoke, /ready = 503 без PERSISTENT_DATA_DIR',
+    missing: 'Не развёрнуто: нет сервера, бота и webhook; публикация остаётся ручной',
+  },
+  {
+    n: '04',
+    title: 'Mini-CRM / Sales Engine',
+    status: 'Проверено security-тестами',
+    task: 'Принимать заявки и готовить B2B-лиды с одобрением владельца, без тяжёлой CRM.',
+    problem: 'Заявки теряются, а автоматические рассылки и ИИ без контроля опасны.',
+    architecture:
+      'Netlify → n8n → Apps Script → Google Sheets → Telegram; для лидов — Outscraper и GigaChat с ручным одобрением.',
+    tech: ['n8n', 'Apps Script', 'Google Sheets', 'Telegram Bot API', 'Netlify', 'GigaChat'],
+    done: [
+      'Проверка подписи Netlify и обязательного согласия',
+      'Идемпотентность, защита от формульных инъекций',
+      'Валидация ответов модели, score 0–100, защита от prompt injection',
+      'Одобрение только владельцем, привязка к карточке',
+    ],
+    verified: 'security-тесты на PR #2–#4; 4 workflow парсятся, active:false; платные API выключены',
+    missing: 'Live n8n, таблица и бот не подключены; форма сбора данных не запущена',
+  },
+  {
+    n: '05',
+    title: 'Agent Harness',
+    status: 'Архитектура',
+    task: 'Задать единые контракты для агентов, чтобы автоматизации не превращались в набор скриптов.',
+    problem: 'Разные сервисы по-разному принимают задачи, отдают результат и проверяют качество.',
+    architecture:
+      'Документы и JSON Schema: Task Request/Result, типы задач, права capability, контекст, QA и human review.',
+    tech: ['Markdown', 'JSON Schema', 'n8n', 'Apps Script'],
+    done: [
+      'Контракты задачи и результата V1',
+      'Каталог типов задач и прав',
+      'Аудит четырёх workflow и карта соответствия',
+      'План внедрения и тест-план',
+    ],
+    verified: 'документы сверены с кодом и PR; runtime отсутствует сознательно',
+    missing: 'Runtime не создавался: сначала sandbox-приёмка n8n и security gates',
+  },
+  {
+    n: '06',
+    title: 'RAG-поиск и AI Assistant',
+    status: 'Рабочий прототип',
+    task: 'Отвечать на вопросы по внутренним документам, а не по памяти сотрудника.',
+    problem:
+      'Знание лежит в десятках файлов: поиск занимает время, а ответ зависит от того, кто его даёт и что помнит.',
+    architecture:
+      'n8n как оркестратор, GigaChat для ответа, векторные представления документов и поиск по фрагментам. Ассистент отвечает только по найденным источникам и сообщает, если данных недостаточно.',
+    tech: ['n8n', 'GigaChat', 'векторный поиск', 'RAG', 'Telegram'],
+    done: [
+      'Загрузка и разбор документов',
+      'Векторные представления и поиск по фрагментам',
+      'Ответ с опорой на найденные источники',
+      'Отказ вместо догадки, если данных нет',
+    ],
+    verified: 'прототип собран на n8n и GigaChat; сценарий и ограничения описаны в документации проекта',
+    missing: 'Не проверялись точность на больших объёмах, нагрузка и клиентские данные; стоимость запросов не измерена',
+  },
+];
+---
+
+<Layout
+  title="Портфолио — TAINA"
+  description="Реальные разработки TAINA: сайт, Knowledge Map, SMM-автоматизация, Mini-CRM, Agent Harness и RAG-поиск. С указанием того, что проверено, а что ещё не подключено."
+>
+  <Section id="portfolio" label="Портфолио">
+    <Container>
+      <div class="intro">
+        <p class="eyebrow" data-reveal>Портфолио</p>
+        <h1 data-reveal>Мои проекты: что сделано и в каком статусе</h1>
+        <p class="lede" data-reveal>
+          Это мои собственные продукты и прототипы, а не клиентские кейсы. Поэтому вместо отзывов —
+          что именно сделано, чем проверено и что честно не подключено.
+        </p>
+      </div>
+
+      <div class="cases">
+        {
+          cases.map((item) => (
+            <article class="case" data-reveal>
+              <header class="case-head">
+                <span class="num" aria-hidden="true">{item.n}</span>
+                <h2>{item.title}</h2>
+                <span class="status">{item.status}</span>
+              </header>
+
+              <dl>
+                <dt>Задача</dt>
+                <dd>{item.task}</dd>
+                <dt>Проблема</dt>
+                <dd>{item.problem}</dd>
+                <dt>Архитектура</dt>
+                <dd>{item.architecture}</dd>
+              </dl>
+
+              <ul class="tech" aria-label="Технологии">
+                {item.tech.map((t) => <li>{t}</li>)}
+              </ul>
+
+              <ul class="done">
+                {item.done.map((d) => <li>{d}</li>)}
+              </ul>
+
+              <p class="verified"><b>Проверено:</b> {item.verified}</p>
+              <p class="missing"><b>Не подключено:</b> {item.missing}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="actions" data-reveal>
+        <Button href="/#packages">Обсудить AI-разбор</Button>
+        <Button href="/" variant="outline">На главную</Button>
+      </div>
+
+      <p class="fine" data-reveal>
+        Статусы означают уровень проверки, а не работу в production. Демонстрация возможна
+        по запросу: Knowledge Map и сайт показываются локально, сервисы — на тестовом стенде.
+      </p>
+    </Container>
+  </Section>
+</Layout>
+
+<style>
+  .intro {
+    max-width: var(--measure);
+  }
+
+  .eyebrow {
+    color: var(--color-gold);
+    font-size: var(--text-sm);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin-top: var(--space-2);
+    font-size: var(--text-2xl);
+  }
+
+  .lede {
+    margin-top: var(--space-4);
+    color: var(--color-sand);
+    font-size: var(--text-lg);
+  }
+
+  .cases {
+    margin-top: var(--space-7);
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .case {
+    border: 1px solid var(--color-line);
+    border-radius: 3px;
+    padding: var(--space-5);
+    background: var(--color-surface);
+  }
+
+  .case-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+
+  .num {
+    color: var(--color-gold);
+    font-size: var(--text-sm);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 500;
+  }
+
+  .status {
+    margin-left: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    padding: 2px 10px;
+    color: var(--color-sand);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+
+  dl {
+    margin-top: var(--space-4);
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  dt {
+    color: var(--color-gold);
+    font-size: var(--text-sm);
+    letter-spacing: 0.04em;
+    margin-top: var(--space-2);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--color-sand);
+  }
+
+  .tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .tech li {
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    padding: 2px 10px;
+    color: var(--color-ivory);
+    font-size: var(--text-sm);
+  }
+
+  .done {
+    margin-top: var(--space-4);
+    display: grid;
+    gap: var(--space-1);
+    color: var(--color-ivory);
+    padding-left: 1.1em;
+  }
+
+  .verified,
+  .missing {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-sand);
+  }
+
+  .verified b,
+  .missing b {
+    color: var(--color-ivory);
+    font-weight: 500;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .fine {
+    margin-top: var(--space-5);
+    max-width: var(--measure);
+    color: var(--color-sand);
+    font-size: var(--text-sm);
+  }
+</style>
