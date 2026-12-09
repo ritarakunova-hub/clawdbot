@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
@@ -434,6 +435,22 @@ async function main() {
   {
     assert.match(todayInTimezone('Europe/Moscow'), /^\d{4}-\d{2}-\d{2}$/);
     console.log('OK: timezone helper returns YYYY-MM-DD');
+  }
+
+  // 16. Decision log is append-only and keeps the note.
+  {
+    const logPath = path.join(os.tmpdir(), 'taina-decisions-test-' + process.pid + '.jsonl');
+    process.env.DECISION_LOG_FILE = logPath;
+    const { appendDecision, readDecisions } = require('../src/decision-log');
+    appendDecision({ postId: '2026-12-10', decision: 'approved', note: 'test approval', source: 'test' });
+    appendDecision({ postId: '2026-12-10', decision: 'cancelled', note: 'test cancel', source: 'test' });
+    const records = readDecisions(10);
+    assert.equal(records.length, 2);
+    assert.equal(records[0].decision, 'approved');
+    assert.equal(records[1].note, 'test cancel');
+    assert.match(records[0].at, /^\d{4}-\d{2}-\d{2}T/);
+    fs.unlinkSync(logPath);
+    console.log('OK: decision log appends entries');
   }
 
   clearPending();
