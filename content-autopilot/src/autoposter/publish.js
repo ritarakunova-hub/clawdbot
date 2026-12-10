@@ -58,14 +58,16 @@ async function publishVk({ token, userToken, groupId, post, mediaDir, fetchImpl 
     throw new Error('VK: часть медиафайлов не найдена');
   }
   if (files.length && !userToken) {
-    // VK не разрешает групповому ключу загружать фото: для медиа нужен
-    // пользовательский токен. Лучше честная ошибка, чем пост без картинок.
-    throw new Error('VK: для загрузки фото нужен пользовательский токен (VK_USER_TOKEN)');
+    // VK не разрешает групповому ключу загружать фото. Не роняем пост:
+    // публикуем текст и помечаем, что медиа пропущено.
+    console.warn('[autopost] VK: фото пропущены, нужен VK_USER_TOKEN');
   }
 
   const uploadToken = userToken || token;
+  const mediaSkipped = files.length > 0 && !userToken;
+  const filesToUpload = mediaSkipped ? [] : files;
   const attachments = [];
-  for (let index = 0; index < files.length; index += 1) {
+  for (let index = 0; index < filesToUpload.length; index += 1) {
     const serverResponse = await fetchImpl(
       apiBase + '/photos.getWallUploadServer?group_id=' + groupId + '&access_token=' + uploadToken + '&v=' + version,
     );
@@ -73,7 +75,7 @@ async function publishVk({ token, userToken, groupId, post, mediaDir, fetchImpl 
     if (server.error) throw new Error('VK upload server: ' + server.error.error_msg);
 
     const form = new FormData();
-    form.append('photo', new Blob([fs.readFileSync(files[index])], { type: 'image/png' }), path.basename(files[index]));
+    form.append('photo', new Blob([fs.readFileSync(filesToUpload[index])], { type: 'image/png' }), path.basename(filesToUpload[index]));
     const uploaded = await (await fetchImpl(server.response.upload_url, { method: 'POST', body: form })).json();
     if (uploaded.error) throw new Error('VK upload: ' + uploaded.error);
 
@@ -108,7 +110,68 @@ async function publishVk({ token, userToken, groupId, post, mediaDir, fetchImpl 
   });
   const data = await response.json();
   if (data.error) throw new Error('VK wall.post: ' + data.error.error_msg);
-  return { postId: data.response.post_id, attachments: attachments.length };
+  return { postId: data.response.post_id, attachments: attachments.length, mediaSkipped };
 }
 
-module.exports = { publishTelegram, publishVk };
+/** Превью для владельца: текст/фото и кнопки «Опубликовать»/«Отменить». */
+async function sendPreview({ token, chatId, post, mediaDir, fetchImpl = fetch, apiBase = 'https://api.telegram.org' }) {
+  if (!token || !chatId) throw new Error('Telegram: не заданы токен или чат владельца');
+  const base = apiBase + '/bot' + token;
+  const files = post.media.map((name) => path.join(mediaDir, name)).filter((file) => fs.existsSync(file));
+  const keyboard = JSON.stringify({
+    inline_keyboard: [
+      [
+        { text: 'Опубликовать', callback_data: 'ap:pub:' + post.id },
+        { text: 'Отменить', callback_data: 'ap:cancel:' + post.id },
+      ],
+    ],
+  });
+
+  if (files.length === 1) {
+    const form = new FormData();
+    form.set('chat_id', chatId);
+    form.set('caption', post.text);
+    form.set('reply_markup', keyboard);
+    form.set('photo', new Blob([fs.readFileSync(files[0])], { type: 'image/png' }), path.basename(files[0]));
+    const response = await fetchImpl(base + '/sendPhoto', { method: 'POST', body: form });
+    const data = await response.json();
+    if (!data.ok) throw new Error('Telegram sendPhoto: ' + data.description);
+    return { messageId: data.result.message_id, kind: 'photo' };
+  }
+
+  if (files.length > 1) {
+    const form = new FormData();
+    form.set('chat_id', chatId);
+    form.set(
+      'media',
+      JSON.stringify(
+        files.map((file, index) => ({ type: 'photo', media: 'attach://photo' + index, ...(index === 0 ? { caption: post.text } : {}) })),
+      ),
+    );
+    files.forEach((file, index) => {
+      form.set('photo' + index, new Blob([fs.readFileSync(file)], { type: 'image/png' }), path.basename(file));
+    });
+    const album = await fetchImpl(base + '/sendMediaGroup', { method: 'POST', body: form });
+    const albumData = await album.json();
+    if (!albumData.ok) throw new Error('Telegram sendMediaGroup: ' + albumData.description);
+    const buttons = await fetchImpl(base + '/sendMessage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ chat_id: chatId, text: 'Пост готов. Публикуем?', reply_markup: keyboard }),
+    });
+    const buttonsData = await buttons.json();
+    if (!buttonsData.ok) throw new Error('Telegram sendMessage: ' + buttonsData.description);
+    return { messageId: buttonsData.result.message_id, albumId: albumData.result[0].message_id, kind: 'album' };
+  }
+
+  const response = await fetchImpl(base + '/sendMessage', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ chat_id: chatId, text: post.text, reply_markup: keyboard }),
+  });
+  const data = await response.json();
+  if (!data.ok) throw new Error('Telegram sendMessage: ' + data.description);
+  return { messageId: data.result.message_id, kind: 'text' };
+}
+
+module.exports = { publishTelegram, publishVk, sendPreview };

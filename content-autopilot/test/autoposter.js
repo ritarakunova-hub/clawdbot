@@ -184,12 +184,82 @@ async function main() {
       logFile: path.join(dir, 'log.jsonl'),
       vk: { token: 'group-token', groupId: '1' },
       now: new Date('2026-12-11T10:01:00+03:00'),
-      fetchImpl: async () => ({ json: async () => ({}) }),
+      fetchImpl: async () => ({ json: async () => ({ response: { post_id: 5 } }) }),
     });
-    assert.equal(report.failed, 1);
+    assert.equal(report.published, 1);
     const saved = JSON.parse(fs.readFileSync(planFile, 'utf8'));
-    assert.match(saved.posts[0].errors[0], /VK_USER_TOKEN/);
-    console.log('OK: фото в VK без пользовательского токена даёт понятную ошибку');
+    assert.equal(saved.posts[0].status, 'published');
+    assert.equal(saved.posts[0].results.vk.mediaSkipped, true);
+    console.log('OK: фото в VK без пользовательского токена — пост выходит текстом, медиа пропущено');
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+
+  // 8. Режим подтверждения: превью, ожидание, позднее одобрение, отмена.
+  {
+    const { approvePost, cancelPost } = require('../src/autoposter/run');
+    const dir = tempWorkspace();
+    const planFile = path.join(dir, 'plan.json');
+    const logFile = path.join(dir, 'log.jsonl');
+    const makePlan = () => ({
+      posts: [
+        {
+          id: 'ap-1',
+          publishAt: '2026-12-11T10:00:00+03:00',
+          channels: ['telegram'],
+          text: 'На согласование',
+          media: [],
+          status: 'approved',
+        },
+      ],
+    });
+    fs.writeFileSync(planFile, JSON.stringify(makePlan()));
+
+    let calls = 0;
+    const previewFetch = async (url) => {
+      calls += 1;
+      return { json: async () => ({ ok: true, result: { message_id: 777 } }) };
+    };
+    const base = {
+      planFile,
+      mediaDir: path.join(dir, 'media'),
+      logFile,
+      telegram: { token: 't', chatId: '-100', ownerChat: '42' },
+      now: new Date('2026-12-11T10:01:00+03:00'),
+      fetchImpl: previewFetch,
+      requireApproval: true,
+    };
+    const first = await runDue(base);
+    assert.equal(first.previewed, 1);
+    assert.equal(first.published, 0);
+    let saved = JSON.parse(fs.readFileSync(planFile, 'utf8'));
+    assert.equal(saved.posts[0].status, 'awaiting_approval');
+    assert.equal(saved.posts[0].preview.messageId, 777);
+
+    const second = await runDue({ ...base, now: new Date('2026-12-11T12:00:00+03:00') });
+    assert.equal(second.previewed, 0);
+    assert.equal(calls, 1, 'повторное превью не отправляется');
+
+    // Владелец ответил через два дня — публикуем, время уже не важно.
+    const published = await approvePost({
+      ...base,
+      postId: 'ap-1',
+      now: undefined,
+      fetchImpl: async () => ({ json: async () => ({ ok: true, result: { message_id: 888 } }) }),
+    });
+    assert.equal(published.status, 'published');
+    saved = JSON.parse(fs.readFileSync(planFile, 'utf8'));
+    assert.equal(saved.posts[0].status, 'published');
+    assert.equal(saved.posts[0].results.telegram.messageId, 888);
+    console.log('OK: подтверждение ждёт ответа и публикует позже без пропуска');
+
+    // Отмена.
+    fs.writeFileSync(planFile, JSON.stringify(makePlan()));
+    const third = await runDue(base);
+    assert.equal(third.previewed, 1);
+    await cancelPost({ planFile, mediaDir: path.join(dir, 'media'), logFile, postId: 'ap-1' });
+    saved = JSON.parse(fs.readFileSync(planFile, 'utf8'));
+    assert.equal(saved.posts[0].status, 'cancelled');
+    console.log('OK: отмена переводит пост в cancelled');
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }
