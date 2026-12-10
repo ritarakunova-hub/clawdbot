@@ -338,7 +338,7 @@ app.get('/autopost/log', (req, res) => {
 
 // Accept only Telegram webhooks with the configured secret and buttons
 // belonging to the owner's private chat.
-app.post('/telegram/webhook', async (req, res) => {
+app.post('/telegram/webhook', (req, res) => {
   if (!TELEGRAM_WEBHOOK_SECRET) {
     return res.status(503).json({ ok: false, error: 'TELEGRAM_WEBHOOK_SECRET is not configured' });
   }
@@ -348,8 +348,14 @@ app.post('/telegram/webhook', async (req, res) => {
 
   const callback = req.body && req.body.callback_query;
   res.status(200).json({ ok: true });
-  if (!callback) return;
+  if (callback) {
+    processCallback(callback).catch((error) => {
+      console.error('[content-autopilot] Callback failed:', error.message);
+    });
+  }
+});
 
+async function processCallback(callback) {
   // Автопостер: кнопки «Опубликовать» / «Отменить» под превью.
   const autopostData = String(callback.data || '');
   if (autopostData.startsWith('ap:')) {
@@ -425,7 +431,7 @@ app.post('/telegram/webhook', async (req, res) => {
       },
     }
   );
-});
+}
 
 // Планировщик выключен по умолчанию: сервис не должен начинать публиковать
 // сам после деплоя. Включается явно — ENABLE_CRON=true.
@@ -479,7 +485,41 @@ app.listen(PORT, () => {
   console.log('TAINA SMM handoff listening on port ' + PORT);
   console.log('Schedule: "' + CRON_SCHEDULE + '" (' + TIMEZONE + '); publisher: SMMplanner (manual handoff)');
   startAutopost();
+  startTelegramPolling();
 });
+
+function startTelegramPolling() {
+  if (process.env.TELEGRAM_POLLING !== 'true') return;
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) {
+    console.error('[telegram] polling: TELEGRAM_BOT_TOKEN is not configured');
+    return;
+  }
+  let offset = 0;
+  let busy = false;
+  console.log('[telegram] polling mode enabled (no inbound webhook required)');
+  fetch('https://api.telegram.org/bot' + token + '/deleteWebhook', { method: 'POST' }).catch(() => {});
+  setInterval(async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      const updatesUrl =
+        'https://api.telegram.org/bot' + token +
+        '/getUpdates?timeout=20&allowed_updates=' + encodeURIComponent(JSON.stringify(['callback_query'])) +
+        (offset ? '&offset=' + offset : '');
+      const data = await (await fetch(updatesUrl)).json();
+      if (!data.ok) throw new Error(data.description || 'getUpdates failed');
+      for (const update of data.result || []) {
+        offset = update.update_id + 1;
+        if (update.callback_query) await processCallback(update.callback_query);
+      }
+    } catch (error) {
+      console.error('[telegram] poll failed:', error.message);
+    } finally {
+      busy = false;
+    }
+  }, 1000);
+}
 
 function startAutopost() {
   const settings = autopostSettings();

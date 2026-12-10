@@ -11,13 +11,29 @@ async function publishTelegram({ token, chatId, post, mediaDir, fetchImpl = fetc
     throw new Error('Telegram: часть медиафайлов не найдена');
   }
 
+  // Подпись к фото ограничена 1024 символами. Длинный текст отправляем
+  // отдельным сообщением, чтобы пост не падал.
+  const captionTooLong = post.text.length > 1024;
+  const caption = captionTooLong ? '' : post.text;
+
+  const sendText = async () => {
+    const response = await fetchImpl(base + '/sendMessage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ chat_id: chatId, text: post.text }),
+    });
+    const data = await response.json();
+    if (!data.ok) throw new Error('Telegram sendMessage: ' + data.description);
+    return data.result.message_id;
+  };
+
   if (files.length >= 2) {
     const form = new FormData();
     form.set('chat_id', chatId);
     form.set(
       'media',
       JSON.stringify(
-        files.map((file, index) => ({ type: 'photo', media: 'attach://photo' + index, ...(index === 0 ? { caption: post.text } : {}) })),
+        files.map((file, index) => ({ type: 'photo', media: 'attach://photo' + index, ...(index === 0 && caption ? { caption } : {}) })),
       ),
     );
     files.forEach((file, index) => {
@@ -26,28 +42,24 @@ async function publishTelegram({ token, chatId, post, mediaDir, fetchImpl = fetc
     const response = await fetchImpl(base + '/sendMediaGroup', { method: 'POST', body: form });
     const data = await response.json();
     if (!data.ok) throw new Error('Telegram sendMediaGroup: ' + data.description);
-    return { messageId: data.result[0] && data.result[0].message_id, kind: 'album' };
+    const messageId = captionTooLong ? await sendText() : data.result[0].message_id;
+    return { messageId, kind: 'album' };
   }
 
   if (files.length === 1) {
     const form = new FormData();
     form.set('chat_id', chatId);
-    form.set('caption', post.text);
+    if (caption) form.set('caption', caption);
     form.set('photo', new Blob([fs.readFileSync(files[0])], { type: 'image/png' }), path.basename(files[0]));
     const response = await fetchImpl(base + '/sendPhoto', { method: 'POST', body: form });
     const data = await response.json();
     if (!data.ok) throw new Error('Telegram sendPhoto: ' + data.description);
-    return { messageId: data.result.message_id, kind: 'photo' };
+    const messageId = captionTooLong ? await sendText() : data.result.message_id;
+    return { messageId, kind: 'photo' };
   }
 
-  const response = await fetchImpl(base + '/sendMessage', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ chat_id: chatId, text: post.text }),
-  });
-  const data = await response.json();
-  if (!data.ok) throw new Error('Telegram sendMessage: ' + data.description);
-  return { messageId: data.result.message_id, kind: 'text' };
+  const messageId = await sendText();
+  return { messageId, kind: 'text' };
 }
 
 /** VK: загрузка фото в сообщество и wall.post. */
@@ -127,16 +139,27 @@ async function sendPreview({ token, chatId, post, mediaDir, fetchImpl = fetch, a
     ],
   });
 
+  const captionTooLong = post.text.length > 1024;
+  const caption = captionTooLong ? '' : post.text;
+
   if (files.length === 1) {
     const form = new FormData();
     form.set('chat_id', chatId);
-    form.set('caption', post.text);
-    form.set('reply_markup', keyboard);
+    if (caption) form.set('caption', caption);
+    if (!captionTooLong) form.set('reply_markup', keyboard);
     form.set('photo', new Blob([fs.readFileSync(files[0])], { type: 'image/png' }), path.basename(files[0]));
     const response = await fetchImpl(base + '/sendPhoto', { method: 'POST', body: form });
     const data = await response.json();
     if (!data.ok) throw new Error('Telegram sendPhoto: ' + data.description);
-    return { messageId: data.result.message_id, kind: 'photo' };
+    if (!captionTooLong) return { messageId: data.result.message_id, kind: 'photo' };
+    const buttons = await fetchImpl(base + '/sendMessage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ chat_id: chatId, text: post.text, reply_markup: keyboard }),
+    });
+    const buttonsData = await buttons.json();
+    if (!buttonsData.ok) throw new Error('Telegram sendMessage: ' + buttonsData.description);
+    return { messageId: buttonsData.result.message_id, photoId: data.result.message_id, kind: 'photo+text' };
   }
 
   if (files.length > 1) {
@@ -145,7 +168,7 @@ async function sendPreview({ token, chatId, post, mediaDir, fetchImpl = fetch, a
     form.set(
       'media',
       JSON.stringify(
-        files.map((file, index) => ({ type: 'photo', media: 'attach://photo' + index, ...(index === 0 ? { caption: post.text } : {}) })),
+        files.map((file, index) => ({ type: 'photo', media: 'attach://photo' + index, ...(index === 0 && caption ? { caption } : {}) })),
       ),
     );
     files.forEach((file, index) => {
@@ -157,7 +180,11 @@ async function sendPreview({ token, chatId, post, mediaDir, fetchImpl = fetch, a
     const buttons = await fetchImpl(base + '/sendMessage', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ chat_id: chatId, text: 'Пост готов. Публикуем?', reply_markup: keyboard }),
+      body: new URLSearchParams({
+        chat_id: chatId,
+        text: captionTooLong ? post.text : 'Пост готов. Публикуем?',
+        reply_markup: keyboard,
+      }),
     });
     const buttonsData = await buttons.json();
     if (!buttonsData.ok) throw new Error('Telegram sendMessage: ' + buttonsData.description);

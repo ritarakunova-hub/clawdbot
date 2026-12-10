@@ -262,6 +262,93 @@ async function main() {
     console.log('OK: отмена переводит пост в cancelled');
     fs.rmSync(dir, { recursive: true, force: true });
   }
+
+  // 9. Длинная подпись к фото: текст уходит отдельным сообщением.
+  {
+    const dir = tempWorkspace();
+    const planFile = path.join(dir, 'plan.json');
+    fs.writeFileSync(
+      planFile,
+      JSON.stringify({
+        posts: [
+          {
+            id: 'long-caption',
+            publishAt: '2026-12-11T10:00:00+03:00',
+            channels: ['telegram'],
+            text: 'а'.repeat(1100),
+            media: ['one.png'],
+            status: 'approved',
+          },
+        ],
+      }),
+    );
+    const calls = [];
+    const fakeFetch = async (url) => {
+      calls.push(String(url));
+      if (String(url).includes('/sendPhoto')) {
+        return { json: async () => ({ ok: true, result: { message_id: 11 } }) };
+      }
+      return { json: async () => ({ ok: true, result: { message_id: 12 } }) };
+    };
+    const report = await runDue({
+      planFile,
+      mediaDir: path.join(dir, 'media'),
+      logFile: path.join(dir, 'log.jsonl'),
+      telegram: { token: 't', chatId: '-100' },
+      now: new Date('2026-12-11T10:01:00+03:00'),
+      fetchImpl: fakeFetch,
+    });
+    assert.equal(report.published, 1);
+    assert.equal(calls.length, 2, 'фото и текст — два запроса');
+    const saved = JSON.parse(fs.readFileSync(planFile, 'utf8'));
+    assert.equal(saved.posts[0].results.telegram.messageId, 12);
+    console.log('OK: длинный текст к фото отправляется отдельным сообщением');
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+
+  // 10. Длинное превью: кнопки на текстовом сообщении.
+  {
+    const dir = tempWorkspace();
+    const planFile = path.join(dir, 'plan.json');
+    fs.writeFileSync(
+      planFile,
+      JSON.stringify({
+        posts: [
+          {
+            id: 'long-preview',
+            publishAt: '2026-12-11T10:00:00+03:00',
+            channels: ['telegram'],
+            text: 'б'.repeat(1100),
+            media: ['one.png'],
+            status: 'approved',
+          },
+        ],
+      }),
+    );
+    const calls = [];
+    const fakeFetch = async (url) => {
+      calls.push(String(url));
+      if (String(url).includes('/sendPhoto')) {
+        return { json: async () => ({ ok: true, result: { message_id: 21 } }) };
+      }
+      return { json: async () => ({ ok: true, result: { message_id: 22 } }) };
+    };
+    const report = await runDue({
+      planFile,
+      mediaDir: path.join(dir, 'media'),
+      logFile: path.join(dir, 'log.jsonl'),
+      telegram: { token: 't', chatId: '-100', ownerChat: '42' },
+      now: new Date('2026-12-11T10:01:00+03:00'),
+      fetchImpl: fakeFetch,
+      requireApproval: true,
+    });
+    assert.equal(report.previewed, 1);
+    const saved = JSON.parse(fs.readFileSync(planFile, 'utf8'));
+    assert.equal(saved.posts[0].preview.messageId, 22);
+    assert.equal(saved.posts[0].preview.photoId, 21);
+    console.log('OK: длинное превью шлёт фото и кнопки отдельно');
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 main().catch((error) => {
