@@ -164,7 +164,7 @@ const { people, questions, minutes, rate } = demo.roi.fields;
   // Explicit local mock only. No HTTP requests, API calls or external data.
   const COOLDOWN_MS = 700;
   const refusalScenario = scenarios.find((s) => s.isRefusal) ?? scenarios[scenarios.length - 1];
-  const answerScenarios = scenarios.filter((s) => s !== refusalScenario);
+  const answerScenarios = scenarios;
 
   function normalize(text) {
     return text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
@@ -191,7 +191,10 @@ const { people, questions, minutes, rate } = demo.roi.fields;
         best = scenario;
       }
     }
-    return best
+    // Принимаем ответ только при точном совпадении или сильном сходстве.
+    // Иначе честно показываем отказ, а не подставляем ближайший оффер.
+    const accepted = best && bestScore >= 70 && !best.isRefusal;
+    return accepted
       ? { answer: best.answer, sources: [best.tag], found: true }
       : { answer: refusalScenario.answer, sources: [], found: false };
   }
