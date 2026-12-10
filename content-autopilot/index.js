@@ -6,7 +6,7 @@ const { loadPending, savePending, clearPending } = require('./src/pending');
 const { isInternalRequestAuthorized, isTelegramWebhookAuthorized, isTelegramOwnerCallback } = require('./src/config');
 const { getPendingDecision } = require('./src/schedule');
 const { getReadiness } = require('./src/preflight');
-const { runDue } = require('./src/autoposter/run');
+const { runDue, approvePost, cancelPost } = require('./src/autoposter/run');
 const { loadPlan } = require('./src/autoposter/plan');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -40,9 +40,11 @@ function autopostSettings() {
     planFile: process.env.AUTOPOST_PLAN_FILE || '/data/content-plan.json',
     mediaDir: process.env.AUTOPOST_MEDIA_DIR || '/data/media',
     logFile: process.env.AUTOPOST_LOG || '/data/autopost-log.jsonl',
+    requireApproval: process.env.AUTOPOST_REQUIRE_APPROVAL !== 'false',
     telegram: {
       token: process.env.TELEGRAM_BOT_TOKEN || '',
       chatId: process.env.TELEGRAM_CHANNEL_ID || '',
+      ownerChat: process.env.TELEGRAM_CHAT_ID || '',
     },
     vk: {
       token: process.env.VK_TOKEN || '',
@@ -316,7 +318,7 @@ app.post('/autopost/run', async (req, res) => {
   const settings = autopostSettings();
   try {
     const report = await runDue({ ...settings, fetchImpl: fetch });
-    res.status(200).json({ ok: true, dryRun: settings.dryRun, report });
+    res.status(200).json({ ok: true, dryRun: settings.dryRun, requireApproval: settings.requireApproval, report });
   } catch (error) {
     res.status(400).json({ ok: false, error: error.message });
   }
@@ -346,7 +348,55 @@ app.post('/telegram/webhook', (req, res) => {
 
   const callback = req.body && req.body.callback_query;
   res.status(200).json({ ok: true });
-  if (!callback) return;
+  if (callback) {
+    processCallback(callback).catch((error) => {
+      console.error('[content-autopilot] Callback failed:', error.message);
+    });
+  }
+});
+
+async function processCallback(callback) {
+  // Автопостер: кнопки «Опубликовать» / «Отменить» под превью.
+  const autopostData = String(callback.data || '');
+  if (autopostData.startsWith('ap:')) {
+    const [, action, postId] = autopostData.split(':');
+    const settings = autopostSettings();
+    let post = null;
+    try {
+      const plan = loadPlan(settings.planFile, settings.mediaDir);
+      post = plan.posts.find((item) => item.id === postId) || null;
+    } catch {
+      post = null;
+    }
+    const allowed = post && isTelegramOwnerCallback(
+      callback,
+      settings.telegram.ownerChat,
+      TELEGRAM_APPROVER_ID,
+      post.preview && post.preview.messageId,
+    );
+    if (!allowed) {
+      telegram.answerCallbackQuery(callback.id, 'Нет доступа или пост устарел').catch(() => {});
+      return;
+    }
+    try {
+      if (action === 'pub') {
+        const result = await approvePost({ ...settings, postId });
+        const note = result.status === 'published'
+          ? 'Опубликовано'
+          : 'Ошибка: ' + result.errors.join('; ').slice(0, 160);
+        await telegram.answerCallbackQuery(callback.id, note);
+      } else if (action === 'cancel') {
+        await cancelPost({ ...settings, postId });
+        await telegram.answerCallbackQuery(callback.id, 'Отменено');
+      } else {
+        await telegram.answerCallbackQuery(callback.id, 'Неизвестное действие');
+      }
+    } catch (error) {
+      console.error('[content-autopilot] Autopost decision failed:', error.message);
+      telegram.answerCallbackQuery(callback.id, error.message.slice(0, 180)).catch(() => {});
+    }
+    return;
+  }
 
   const parsed = telegram.parseCallbackData(callback.data);
   const pending = loadPending();
@@ -381,7 +431,7 @@ app.post('/telegram/webhook', (req, res) => {
       },
     }
   );
-});
+}
 
 // Планировщик выключен по умолчанию: сервис не должен начинать публиковать
 // сам после деплоя. Включается явно — ENABLE_CRON=true.
@@ -435,7 +485,41 @@ app.listen(PORT, () => {
   console.log('TAINA SMM handoff listening on port ' + PORT);
   console.log('Schedule: "' + CRON_SCHEDULE + '" (' + TIMEZONE + '); publisher: SMMplanner (manual handoff)');
   startAutopost();
+  startTelegramPolling();
 });
+
+function startTelegramPolling() {
+  if (process.env.TELEGRAM_POLLING !== 'true') return;
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) {
+    console.error('[telegram] polling: TELEGRAM_BOT_TOKEN is not configured');
+    return;
+  }
+  let offset = 0;
+  let busy = false;
+  console.log('[telegram] polling mode enabled (no inbound webhook required)');
+  fetch('https://api.telegram.org/bot' + token + '/deleteWebhook', { method: 'POST' }).catch(() => {});
+  setInterval(async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      const updatesUrl =
+        'https://api.telegram.org/bot' + token +
+        '/getUpdates?timeout=20&allowed_updates=' + encodeURIComponent(JSON.stringify(['callback_query'])) +
+        (offset ? '&offset=' + offset : '');
+      const data = await (await fetch(updatesUrl)).json();
+      if (!data.ok) throw new Error(data.description || 'getUpdates failed');
+      for (const update of data.result || []) {
+        offset = update.update_id + 1;
+        if (update.callback_query) await processCallback(update.callback_query);
+      }
+    } catch (error) {
+      console.error('[telegram] poll failed:', error.message);
+    } finally {
+      busy = false;
+    }
+  }, 1000);
+}
 
 function startAutopost() {
   const settings = autopostSettings();

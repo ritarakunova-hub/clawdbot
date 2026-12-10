@@ -1,14 +1,67 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { loadPlan, savePlan, findDuePosts, setPostStatus } = require('./plan');
-const { publishTelegram, publishVk } = require('./publish');
+const { publishTelegram, publishVk, sendPreview } = require('./publish');
 
 function appendLog(logFile, entry) {
   fs.mkdirSync(path.dirname(logFile), { recursive: true });
   fs.appendFileSync(logFile, JSON.stringify({ at: new Date().toISOString(), ...entry }) + '\n', 'utf8');
 }
 
-/** Публикует все просроченные одобренные посты. Возвращает отчёт. */
+/**
+ * Публикует один пост во все его каналы. Частичный успех сохраняется:
+ * если Telegram вышел, а VK упал — это видно в results и errors.
+ */
+async function publishPost(plan, post, { telegram = {}, vk = {}, mediaDir, fetchImpl = fetch, logFile }) {
+  const results = {};
+  const errors = [];
+
+  for (const channel of post.channels) {
+    try {
+      if (channel === 'telegram') {
+        results.telegram = await publishTelegram({
+          token: telegram.token,
+          chatId: telegram.chatId,
+          post,
+          mediaDir,
+          fetchImpl,
+        });
+      } else if (channel === 'vk') {
+        results.vk = await publishVk({
+          token: vk.token,
+          userToken: vk.userToken,
+          groupId: vk.groupId,
+          post,
+          mediaDir,
+          fetchImpl,
+        });
+      }
+    } catch (error) {
+      errors.push(channel + ': ' + error.message);
+    }
+  }
+
+  if (errors.length) {
+    setPostStatus(plan, post.id, 'failed', {
+      results,
+      errors,
+      error: errors.join('; '),
+      failedAt: new Date().toISOString(),
+    });
+    appendLog(logFile, { id: post.id, action: 'failed', errors, results });
+    return { status: 'failed', results, errors };
+  }
+
+  setPostStatus(plan, post.id, 'published', { results, publishedAt: new Date().toISOString() });
+  appendLog(logFile, { id: post.id, action: 'published', results });
+  return { status: 'published', results, errors };
+}
+
+/**
+ * Просроченные посты: либо сразу публикуются, либо уходят владельцу на
+ * подтверждение. В режиме подтверждения пост ждёт ответа сколько нужно —
+ * планировщик не отменяет его и не публикует без ответа.
+ */
 async function runDue({
   planFile,
   mediaDir,
@@ -17,12 +70,13 @@ async function runDue({
   vk = {},
   now = new Date(),
   dryRun = false,
+  requireApproval = false,
   fetchImpl = fetch,
   windowMs,
 }) {
   const plan = loadPlan(planFile, mediaDir);
   const due = findDuePosts(plan, now, windowMs);
-  const report = { checked: plan.posts.length, due: due.length, published: 0, failed: 0, skipped: 0 };
+  const report = { checked: plan.posts.length, due: due.length, published: 0, failed: 0, skipped: 0, previewed: 0 };
 
   for (const post of due) {
     if (dryRun) {
@@ -31,53 +85,64 @@ async function runDue({
       continue;
     }
 
-    const results = {};
-    const errors = [];
-    for (const channel of post.channels) {
+    if (requireApproval) {
+      const ownerChat = telegram.ownerChat || telegram.chatId;
       try {
-        if (channel === 'telegram') {
-          results.telegram = await publishTelegram({
-            token: telegram.token,
-            chatId: telegram.chatId,
-            post,
-            mediaDir,
-            fetchImpl,
-          });
-        } else if (channel === 'vk') {
-          results.vk = await publishVk({
-            token: vk.token,
-            userToken: vk.userToken,
-            groupId: vk.groupId,
-            post,
-            mediaDir,
-            fetchImpl,
-          });
-        }
+        const preview = await sendPreview({
+          token: telegram.token,
+          chatId: ownerChat,
+          post,
+          mediaDir,
+          fetchImpl,
+        });
+        setPostStatus(plan, post.id, 'awaiting_approval', {
+          preview,
+          previewAt: new Date().toISOString(),
+        });
+        report.previewed += 1;
+        appendLog(logFile, { id: post.id, action: 'preview_sent', messageId: preview.messageId });
       } catch (error) {
-        // Один канал мог опубликоваться, другой — нет. Сохраняем оба факта,
-        // чтобы не потерять уже вышедший пост и видеть точную причину.
-        errors.push(channel + ': ' + error.message);
+        setPostStatus(plan, post.id, 'failed', {
+          error: 'preview: ' + error.message,
+          failedAt: new Date().toISOString(),
+        });
+        report.failed += 1;
+        appendLog(logFile, { id: post.id, action: 'preview_failed', error: error.message });
       }
+      savePlan(planFile, plan);
+      continue;
     }
 
-    if (errors.length) {
-      setPostStatus(plan, post.id, 'failed', {
-        results,
-        errors,
-        error: errors.join('; '),
-        failedAt: new Date().toISOString(),
-      });
-      report.failed += 1;
-      appendLog(logFile, { id: post.id, action: 'failed', errors, results });
-    } else {
-      setPostStatus(plan, post.id, 'published', { results, publishedAt: new Date().toISOString() });
-      report.published += 1;
-      appendLog(logFile, { id: post.id, action: 'published', results });
-    }
+    const result = await publishPost(plan, post, { telegram, vk, mediaDir, fetchImpl, logFile });
+    if (result.status === 'published') report.published += 1;
+    else report.failed += 1;
     savePlan(planFile, plan);
   }
 
   return report;
 }
 
-module.exports = { runDue, appendLog };
+/** Публикация после ответа владельца — время уже не проверяется. */
+async function approvePost({ planFile, mediaDir, logFile, postId, telegram = {}, vk = {}, fetchImpl = fetch }) {
+  const plan = loadPlan(planFile, mediaDir);
+  const post = plan.posts.find((item) => item.id === postId);
+  if (!post) throw new Error('Пост не найден: ' + postId);
+  if (!['awaiting_approval', 'approved'].includes(post.status)) {
+    throw new Error('Пост в статусе ' + post.status + ', публиковать нельзя');
+  }
+  const result = await publishPost(plan, post, { telegram, vk, mediaDir, fetchImpl, logFile });
+  savePlan(planFile, plan);
+  return result;
+}
+
+async function cancelPost({ planFile, mediaDir, logFile, postId }) {
+  const plan = loadPlan(planFile, mediaDir);
+  const post = plan.posts.find((item) => item.id === postId);
+  if (!post) throw new Error('Пост не найден: ' + postId);
+  setPostStatus(plan, post.id, 'cancelled', { cancelledAt: new Date().toISOString() });
+  savePlan(planFile, plan);
+  appendLog(logFile, { id: post.id, action: 'cancelled' });
+  return post;
+}
+
+module.exports = { runDue, publishPost, approvePost, cancelPost, appendLog };

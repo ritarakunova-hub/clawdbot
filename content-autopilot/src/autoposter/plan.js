@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const CHANNELS = ['telegram', 'vk'];
-const STATUSES = ['draft', 'approved', 'published', 'failed', 'cancelled'];
+const STATUSES = ['draft', 'approved', 'awaiting_approval', 'published', 'failed', 'cancelled'];
 
 function isIsoDate(value) {
   return typeof value === 'string' && !Number.isNaN(Date.parse(value));
