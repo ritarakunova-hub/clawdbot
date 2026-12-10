@@ -51,17 +51,23 @@ async function publishTelegram({ token, chatId, post, mediaDir, fetchImpl = fetc
 }
 
 /** VK: загрузка фото в сообщество и wall.post. */
-async function publishVk({ token, groupId, post, mediaDir, fetchImpl = fetch, apiBase = 'https://api.vk.com/method', version = '5.199' }) {
+async function publishVk({ token, userToken, groupId, post, mediaDir, fetchImpl = fetch, apiBase = 'https://api.vk.com/method', version = '5.199' }) {
   if (!token || !groupId) throw new Error('VK: не заданы токен или ID сообщества');
   const files = post.media.map((name) => path.join(mediaDir, name)).filter((file) => fs.existsSync(file));
   if (post.media.length && files.length !== post.media.length) {
     throw new Error('VK: часть медиафайлов не найдена');
   }
+  if (files.length && !userToken) {
+    // VK не разрешает групповому ключу загружать фото: для медиа нужен
+    // пользовательский токен. Лучше честная ошибка, чем пост без картинок.
+    throw new Error('VK: для загрузки фото нужен пользовательский токен (VK_USER_TOKEN)');
+  }
 
+  const uploadToken = userToken || token;
   const attachments = [];
   for (let index = 0; index < files.length; index += 1) {
     const serverResponse = await fetchImpl(
-      apiBase + '/photos.getWallUploadServer?group_id=' + groupId + '&access_token=' + token + '&v=' + version,
+      apiBase + '/photos.getWallUploadServer?group_id=' + groupId + '&access_token=' + uploadToken + '&v=' + version,
     );
     const server = await serverResponse.json();
     if (server.error) throw new Error('VK upload server: ' + server.error.error_msg);
@@ -78,7 +84,7 @@ async function publishVk({ token, groupId, post, mediaDir, fetchImpl = fetch, ap
           '&photo=' + encodeURIComponent(uploaded.photo) +
           '&server=' + encodeURIComponent(uploaded.server) +
           '&hash=' + encodeURIComponent(uploaded.hash) +
-          '&access_token=' + token + '&v=' + version,
+          '&access_token=' + uploadToken + '&v=' + version,
       )
     ).json();
     if (saved.error) throw new Error('VK save photo: ' + saved.error.error_msg);

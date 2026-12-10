@@ -46,6 +46,7 @@ async function runDue({
         } else if (channel === 'vk') {
           results.vk = await publishVk({
             token: vk.token,
+            userToken: vk.userToken,
             groupId: vk.groupId,
             post,
             mediaDir,
