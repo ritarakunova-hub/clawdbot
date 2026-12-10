@@ -32,8 +32,9 @@ async function runDue({
     }
 
     const results = {};
-    try {
-      for (const channel of post.channels) {
+    const errors = [];
+    for (const channel of post.channels) {
+      try {
         if (channel === 'telegram') {
           results.telegram = await publishTelegram({
             token: telegram.token,
@@ -51,14 +52,26 @@ async function runDue({
             fetchImpl,
           });
         }
+      } catch (error) {
+        // Один канал мог опубликоваться, другой — нет. Сохраняем оба факта,
+        // чтобы не потерять уже вышедший пост и видеть точную причину.
+        errors.push(channel + ': ' + error.message);
       }
+    }
+
+    if (errors.length) {
+      setPostStatus(plan, post.id, 'failed', {
+        results,
+        errors,
+        error: errors.join('; '),
+        failedAt: new Date().toISOString(),
+      });
+      report.failed += 1;
+      appendLog(logFile, { id: post.id, action: 'failed', errors, results });
+    } else {
       setPostStatus(plan, post.id, 'published', { results, publishedAt: new Date().toISOString() });
       report.published += 1;
       appendLog(logFile, { id: post.id, action: 'published', results });
-    } catch (error) {
-      setPostStatus(plan, post.id, 'failed', { error: error.message, failedAt: new Date().toISOString() });
-      report.failed += 1;
-      appendLog(logFile, { id: post.id, action: 'failed', error: error.message });
     }
     savePlan(planFile, plan);
   }
