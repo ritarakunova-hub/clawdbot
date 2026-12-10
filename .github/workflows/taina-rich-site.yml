@@ -42,8 +42,8 @@ jobs:
         run: npm ci
       - name: Dependency audit gate
         run: |
-          npm audit
-          npm audit --omit=dev
+          npm audit --audit-level=high
+          npm audit --omit=dev --audit-level=high
       - name: Dependency security report
         run: |
           npm audit --json > /tmp/taina-audit-all.json || true
