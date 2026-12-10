@@ -6,6 +6,10 @@ const { loadPending, savePending, clearPending } = require('./src/pending');
 const { isInternalRequestAuthorized, isTelegramWebhookAuthorized, isTelegramOwnerCallback } = require('./src/config');
 const { getPendingDecision } = require('./src/schedule');
 const { getReadiness } = require('./src/preflight');
+const { runDue } = require('./src/autoposter/run');
+const { loadPlan } = require('./src/autoposter/plan');
+const fs = require('node:fs');
+const path = require('node:path');
 const { startApprovedAction } = require('./src/callback');
 const { notifyCancellation } = require('./src/cancellation');
 const { appendDecision } = require('./src/decision-log');
@@ -28,6 +32,35 @@ const CRON_SCHEDULE = process.env.CRON_SCHEDULE || '0 9 * * *';
 const TELEGRAM_WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET || '';
 const INTERNAL_API_SECRET = process.env.INTERNAL_API_SECRET || '';
 const TELEGRAM_APPROVER_ID = process.env.TELEGRAM_APPROVER_ID || '';
+
+function autopostSettings() {
+  return {
+    enabled: process.env.ENABLE_AUTOPOST === 'true',
+    dryRun: process.env.AUTOPOST_DRY_RUN !== 'false',
+    planFile: process.env.AUTOPOST_PLAN_FILE || '/data/content-plan.json',
+    mediaDir: process.env.AUTOPOST_MEDIA_DIR || '/data/media',
+    logFile: process.env.AUTOPOST_LOG || '/data/autopost-log.jsonl',
+    telegram: {
+      token: process.env.TELEGRAM_BOT_TOKEN || '',
+      chatId: process.env.TELEGRAM_CHANNEL_ID || '',
+    },
+    vk: {
+      token: process.env.VK_TOKEN || '',
+      groupId: process.env.VK_GROUP_ID || '',
+    },
+  };
+}
+
+function autopostAuthorized(req) {
+  return Boolean(INTERNAL_API_SECRET) && isInternalRequestAuthorized(req.headers.authorization, INTERNAL_API_SECRET);
+}
+
+function planSummary(settings) {
+  const plan = loadPlan(settings.planFile, settings.mediaDir);
+  const counts = {};
+  for (const post of plan.posts) counts[post.status] = (counts[post.status] || 0) + 1;
+  return { timezone: plan.timezone, posts: plan.posts.length, counts };
+}
 
 const resolving = new Set();
 let checkInProgress = false;
@@ -266,6 +299,40 @@ app.post('/check/now', async (req, res) => {
   }
 });
 
+// Autoposter: direct publishing to Telegram and VK from a monthly content plan.
+app.get('/autopost/status', (req, res) => {
+  if (!autopostAuthorized(req)) return res.status(401).json({ ok: false });
+  const settings = autopostSettings();
+  try {
+    res.status(200).json({ ok: true, enabled: settings.enabled, dryRun: settings.dryRun, plan: planSummary(settings) });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error.message });
+  }
+});
+
+app.post('/autopost/run', async (req, res) => {
+  if (!autopostAuthorized(req)) return res.status(401).json({ ok: false });
+  const settings = autopostSettings();
+  try {
+    const report = await runDue({ ...settings, fetchImpl: fetch });
+    res.status(200).json({ ok: true, dryRun: settings.dryRun, report });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error.message });
+  }
+});
+
+app.get('/autopost/log', (req, res) => {
+  if (!autopostAuthorized(req)) return res.status(401).json({ ok: false });
+  const settings = autopostSettings();
+  try {
+    const raw = fs.existsSync(settings.logFile) ? fs.readFileSync(settings.logFile, 'utf8') : '';
+    const lines = raw.trim() ? raw.trim().split('\n').slice(-100) : [];
+    res.status(200).json({ ok: true, lines });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error.message });
+  }
+});
+
 // Accept only Telegram webhooks with the configured secret and buttons
 // belonging to the owner's private chat.
 app.post('/telegram/webhook', (req, res) => {
@@ -366,4 +433,28 @@ if (process.env.ENABLE_CRON === 'true') {
 app.listen(PORT, () => {
   console.log('TAINA SMM handoff listening on port ' + PORT);
   console.log('Schedule: "' + CRON_SCHEDULE + '" (' + TIMEZONE + '); publisher: SMMplanner (manual handoff)');
+  startAutopost();
 });
+
+function startAutopost() {
+  const settings = autopostSettings();
+  if (!settings.enabled) {
+    console.log('[autopost] disabled (ENABLE_AUTOPOST is not "true")');
+    return;
+  }
+  const interval = Number(process.env.AUTOPOST_INTERVAL_MS || 60000);
+  let busy = false;
+  console.log('[autopost] started; dryRun=' + settings.dryRun + '; interval=' + interval + 'ms');
+  setInterval(async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      const report = await runDue({ ...settings, fetchImpl: fetch });
+      if (report.due > 0) console.log('[autopost] due=' + report.due + ' published=' + report.published + ' failed=' + report.failed + ' skipped=' + report.skipped);
+    } catch (error) {
+      console.error('[autopost] run failed:', error.message);
+    } finally {
+      busy = false;
+    }
+  }, interval);
+}

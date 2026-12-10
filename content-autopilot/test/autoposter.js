@@ -1,0 +1,166 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { validatePlan, findDuePosts, setPostStatus } = require('../src/autoposter/plan');
+const { runDue } = require('../src/autoposter/run');
+
+function tempWorkspace() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'taina-autopost-'));
+  fs.mkdirSync(path.join(dir, 'media'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'media', 'one.png'), Buffer.from([137, 80, 78, 71]));
+  return dir;
+}
+
+async function main() {
+  // 1. Валидация плана.
+  {
+    const plan = {
+      posts: [{ id: 'p1', publishAt: '2026-12-11T10:00:00+03:00', channels: ['telegram'], text: 'Текст', media: ['one.png'], status: 'approved' }],
+    };
+    const valid = validatePlan(plan, '/tmp/media');
+    assert.equal(valid.posts.length, 1);
+    assert.equal(valid.posts[0].media[0], 'one.png');
+
+    assert.throws(() => validatePlan({ posts: [{ ...plan.posts[0], channels: ['instagram'] }] }, '/tmp'), /неизвестный канал/);
+    assert.throws(() => validatePlan({ posts: [{ ...plan.posts[0], text: '  ' }] }, '/tmp'), /пустой текст/);
+    assert.throws(() => validatePlan({ posts: [plan.posts[0], { ...plan.posts[0] }] }, '/tmp'), /Повторяющийся id/);
+    assert.throws(() => validatePlan({ posts: [{ ...plan.posts[0], media: ['../secret.txt'] }] }, '/tmp'), /вне каталога/);
+    console.log('OK: план валидируется, опасные пути и каналы отклоняются');
+  }
+
+  // 2. Выбор постов к публикации.
+  {
+    const now = new Date('2026-12-11T10:05:00+03:00');
+    const plan = {
+      posts: [
+        { id: 'due', publishAt: '2026-12-11T10:00:00+03:00', status: 'approved' },
+        { id: 'draft', publishAt: '2026-12-11T10:00:00+03:00', status: 'draft' },
+        { id: 'future', publishAt: '2026-12-11T12:00:00+03:00', status: 'approved' },
+        { id: 'old', publishAt: '2026-12-01T10:00:00+03:00', status: 'approved' },
+      ],
+    };
+    const due = findDuePosts(plan, now);
+    assert.deepEqual(due.map((post) => post.id), ['due']);
+    console.log('OK: к публикации попадают только одобренные и timely посты');
+  }
+
+  // 3. Успешная публикация в Telegram с фейковым fetch.
+  {
+    const dir = tempWorkspace();
+    const planFile = path.join(dir, 'plan.json');
+    const logFile = path.join(dir, 'log.jsonl');
+    fs.writeFileSync(
+      planFile,
+      JSON.stringify({
+        posts: [
+          {
+            id: 'p1',
+            publishAt: '2026-12-11T10:00:00+03:00',
+            channels: ['telegram'],
+            text: 'Тестовый пост',
+            media: [],
+            status: 'approved',
+          },
+        ],
+      }),
+    );
+    const calls = [];
+    const fakeFetch = async (url, options) => {
+      calls.push(String(url));
+      return {
+        json: async () => ({ ok: true, result: { message_id: 42 } }),
+      };
+    };
+    const report = await runDue({
+      planFile,
+      mediaDir: path.join(dir, 'media'),
+      logFile,
+      telegram: { token: 't', chatId: '-100' },
+      now: new Date('2026-12-11T10:01:00+03:00'),
+      fetchImpl: fakeFetch,
+    });
+    assert.equal(report.published, 1);
+    const saved = JSON.parse(fs.readFileSync(planFile, 'utf8'));
+    assert.equal(saved.posts[0].status, 'published');
+    assert.equal(saved.posts[0].results.telegram.messageId, 42);
+    assert.match(fs.readFileSync(logFile, 'utf8'), /"action":"published"/);
+    console.log('OK: публикация отмечает пост опубликованным и пишет лог');
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+
+  // 4. Ошибка публикации не роняет планировщик.
+  {
+    const dir = tempWorkspace();
+    const planFile = path.join(dir, 'plan.json');
+    fs.writeFileSync(
+      planFile,
+      JSON.stringify({
+        posts: [
+          { id: 'bad', publishAt: '2026-12-11T10:00:00+03:00', channels: ['telegram'], text: 'X', media: [], status: 'approved' },
+        ],
+      }),
+    );
+    const report = await runDue({
+      planFile,
+      mediaDir: path.join(dir, 'media'),
+      logFile: path.join(dir, 'log.jsonl'),
+      telegram: { token: '', chatId: '' },
+      now: new Date('2026-12-11T10:01:00+03:00'),
+      fetchImpl: async () => ({ json: async () => ({ ok: false, description: 'no token' }) }),
+    });
+    assert.equal(report.failed, 1);
+    const saved = JSON.parse(fs.readFileSync(planFile, 'utf8'));
+    assert.equal(saved.posts[0].status, 'failed');
+    assert.match(saved.posts[0].error, /Telegram/);
+    console.log('OK: ошибка помечает пост failed и не выбрасывает исключение');
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+
+  // 5. Dry-run ничего не публикует.
+  {
+    const dir = tempWorkspace();
+    const planFile = path.join(dir, 'plan.json');
+    fs.writeFileSync(
+      planFile,
+      JSON.stringify({
+        posts: [
+          { id: 'dry', publishAt: '2026-12-11T10:00:00+03:00', channels: ['telegram'], text: 'X', media: [], status: 'approved' },
+        ],
+      }),
+    );
+    let called = false;
+    const report = await runDue({
+      planFile,
+      mediaDir: path.join(dir, 'media'),
+      logFile: path.join(dir, 'log.jsonl'),
+      telegram: { token: 't', chatId: '1' },
+      now: new Date('2026-12-11T10:01:00+03:00'),
+      dryRun: true,
+      fetchImpl: async () => {
+        called = true;
+        return { json: async () => ({ ok: true }) };
+      },
+    });
+    assert.equal(report.skipped, 1);
+    assert.equal(called, false);
+    const saved = JSON.parse(fs.readFileSync(planFile, 'utf8'));
+    assert.equal(saved.posts[0].status, 'approved');
+    console.log('OK: dry-run не трогает статусы и не вызывает сеть');
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+
+  // 6. Ручная смена статуса.
+  {
+    const plan = { posts: [{ id: 'x', status: 'draft' }] };
+    setPostStatus(plan, 'x', 'cancelled');
+    assert.equal(plan.posts[0].status, 'cancelled');
+    assert.throws(() => setPostStatus(plan, 'x', 'weird'), /Неизвестный статус/);
+    console.log('OK: статус меняется только на допустимый');
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

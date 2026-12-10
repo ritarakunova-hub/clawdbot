@@ -81,7 +81,58 @@ service. Without this step the content flow stays blocked.
 
 The states `creating_draft` and `handoff_dispatching` mean an external send may have started. On process restart they are converted to `needs_review`; no send is replayed.
 
-Do not add SMMplanner login credentials, VK tokens, or Telegram channel credentials to this service. Direct publishing has been removed.
+Handoff mode remains the default: no VK or channel tokens are required for it.
+Direct publishing is available only through the opt-in autoposter below, which is
+an internal studio tool, not the public product.
+
+## Autoposter (opt-in, internal)
+
+Publishes approved posts from a monthly content plan to Telegram and VK. Off by
+default and dry-run by default:
+
+```env
+ENABLE_AUTOPOST=false     # включить осознанно
+AUTOPOST_DRY_RUN=true     # сначала проверяем без публикации
+TELEGRAM_CHANNEL_ID=@channel
+VK_TOKEN=...
+VK_GROUP_ID=...
+```
+
+Plan format (`/data/content-plan.json`):
+
+```json
+{
+  "timezone": "Europe/Moscow",
+  "posts": [
+    {
+      "id": "2026-12-11-vk",
+      "publishAt": "2026-12-11T10:00:00+03:00",
+      "channels": ["telegram", "vk"],
+      "text": "Текст поста",
+      "media": ["2026-12-11/cover.png"],
+      "status": "approved"
+    }
+  ]
+}
+```
+
+Rules:
+
+- публикуются только посты со статусом `approved` и временем в пределах 6 часов;
+- медиа лежат в `AUTOPOST_MEDIA_DIR`, пути не могут выходить за каталог;
+- успех и ошибка пишутся в `AUTOPOST_LOG`, статус поста меняется на `published` / `failed`;
+- упавшая публикация не роняет планировщик и не повторяется автоматически;
+- `AUTOPOST_DRY_RUN=true` не вызывает сеть и не меняет статусы.
+
+Endpoints (нужен `Authorization: Bearer INTERNAL_API_SECRET`):
+
+- `GET /autopost/status` — включён ли, dry-run, сводка плана;
+- `POST /autopost/run` — ручной прогон;
+- `GET /autopost/log` — последние 100 записей.
+
+Telegram публикуется от бота, который должен быть администратором канала.
+VK публикуется от имени сообщества, токену нужны права `photos` и `wall`.
+
 
 ## Editorial and email
 
