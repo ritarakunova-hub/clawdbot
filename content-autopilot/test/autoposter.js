@@ -158,6 +158,40 @@ async function main() {
     assert.throws(() => setPostStatus(plan, 'x', 'weird'), /Неизвестный статус/);
     console.log('OK: статус меняется только на допустимый');
   }
+
+  // 7. VK с фото без пользовательского токена — понятная ошибка.
+  {
+    const dir = tempWorkspace();
+    const planFile = path.join(dir, 'plan.json');
+    fs.writeFileSync(
+      planFile,
+      JSON.stringify({
+        posts: [
+          {
+            id: 'vk-photo',
+            publishAt: '2026-12-11T10:00:00+03:00',
+            channels: ['vk'],
+            text: 'С фото',
+            media: ['one.png'],
+            status: 'approved',
+          },
+        ],
+      }),
+    );
+    const report = await runDue({
+      planFile,
+      mediaDir: path.join(dir, 'media'),
+      logFile: path.join(dir, 'log.jsonl'),
+      vk: { token: 'group-token', groupId: '1' },
+      now: new Date('2026-12-11T10:01:00+03:00'),
+      fetchImpl: async () => ({ json: async () => ({}) }),
+    });
+    assert.equal(report.failed, 1);
+    const saved = JSON.parse(fs.readFileSync(planFile, 'utf8'));
+    assert.match(saved.posts[0].errors[0], /VK_USER_TOKEN/);
+    console.log('OK: фото в VK без пользовательского токена даёт понятную ошибку');
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 main().catch((error) => {
