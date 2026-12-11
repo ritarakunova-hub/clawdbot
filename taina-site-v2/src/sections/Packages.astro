@@ -2,12 +2,12 @@
 import Section from '@/components/Section.astro';
 import Container from '@/components/Container.astro';
 import Button from '@/components/Button.astro';
-import { packages, knowledgeMap, assistant, segments, infrastructure } from '@/content/prices';
+import { packages, knowledgeMap, assistant, smmAutomation, segments, infrastructure } from '@/content/prices';
 ---
 
 <Section id="packages" label="Решения">
   <Container>
-    <h2 data-reveal>Сначала понять задачу. Затем выбирать инструмент.</h2>
+    <h2 data-reveal>Разбор — первый шаг. Дальше — три направления.</h2>
 
     <div class="segments">
       {
@@ -60,6 +60,13 @@ import { packages, knowledgeMap, assistant, segments, infrastructure } from '@/c
         <h3>{assistant.title}</h3>
         <p>{assistant.description}</p>
         <Button href="#contact" variant="outline" size="sm">Обсудить пилот</Button>
+      </article>
+      <article class="card" data-reveal>
+        <p class="badge">{smmAutomation.status}</p>
+        <h3>{smmAutomation.title}</h3>
+        <p>{smmAutomation.description}</p>
+        <p class="fine">{smmAutomation.priceNote}</p>
+        <Button href="https://vk.ru/tainastudio" variant="outline" size="sm">Смотреть, как это работает</Button>
       </article>
     </div>
 
