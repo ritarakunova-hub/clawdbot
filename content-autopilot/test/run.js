@@ -72,6 +72,7 @@ async function main() {
       TELEGRAM_WEBHOOK_SECRET: 'fake-webhook-secret',
       INTERNAL_API_SECRET: 'fake-internal-secret',
       PENDING_FILE: path.join(os.tmpdir(), 'taina-ready-test-' + process.pid, 'pending.json'),
+      PERSISTENT_DATA_DIR: path.join(os.tmpdir(), 'taina-ready-test-' + process.pid),
     };
     const ready = getReadiness(env);
     assert.equal(ready.ready, true);
@@ -93,6 +94,11 @@ async function main() {
     assert.ok(invalid.missing.includes('TELEGRAM_BOT_TOKEN'));
     assert.ok(invalid.missing.includes('PENDING_FILE'));
     assert.ok(invalid.missing.includes('TELEGRAM_APPROVER_ID'));
+
+    const missingPersistentDirectory = getReadiness({ ...env, PERSISTENT_DATA_DIR: '' });
+    assert.equal(missingPersistentDirectory.ready, false);
+    assert.ok(missingPersistentDirectory.missing.includes('PERSISTENT_DATA_DIR'));
+    assert.equal(missingPersistentDirectory.persistentStorageDirectoryConfigured, false);
 
     const invalidApprover = getReadiness({ ...env, TELEGRAM_APPROVER_ID: 'not-a-number' });
     assert.equal(invalidApprover.ready, false);
