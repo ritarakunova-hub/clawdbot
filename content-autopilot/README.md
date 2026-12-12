@@ -121,6 +121,7 @@ TELEGRAM_MODE=webhook   # или polling
 правила площадок: `docs/PLATFORM_RULES.md`, аналитика: `docs/CONTENT_ANALYTICS.md`.
 Интеграция с DSH: `docs/SKILLS_INTEGRATION.md` (`npm run skills:install`).
 Контроль качества: `docs/QA_GATE.md`, проверка рендера: `python carousels/qa_check.py <dir>`.
+Ежедневная работа: `docs/DAILY_USE.md`, диагностика: `GET /health/telegram`.
 
 ## Autoposter (opt-in, internal)
 

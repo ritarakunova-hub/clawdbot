@@ -69,6 +69,7 @@ function autopostSettings() {
       token: process.env.TELEGRAM_BOT_TOKEN || '',
       chatId: process.env.TELEGRAM_CHANNEL_ID || '',
       ownerChat: process.env.TELEGRAM_CHAT_ID || '',
+      apiBase: process.env.TELEGRAM_API_BASE || 'https://api.telegram.org',
     },
     vk: {
       token: process.env.VK_TOKEN || '',
@@ -302,6 +303,34 @@ app.get('/health', (req, res) => res.status(200).json({
   directPublishing: false,
 }));
 
+// Диагностика исходящего доступа к Telegram. Секреты не возвращаются.
+app.get('/health/telegram', async (req, res) => {
+  const token = process.env.TELEGRAM_BOT_TOKEN || '';
+  const base = process.env.TELEGRAM_API_BASE || 'https://api.telegram.org';
+  const started = Date.now();
+  if (!token) {
+    return res.status(503).json({ ok: false, error: 'TELEGRAM_BOT_TOKEN is not configured' });
+  }
+  try {
+    const response = await fetchWithTimeout(base + '/bot' + token + '/getMe', {}, 8000);
+    const body = await response.json().catch(() => null);
+    const ok = Boolean(body && body.ok);
+    return res.status(ok ? 200 : 503).json({
+      ok,
+      status: response.status,
+      latencyMs: Date.now() - started,
+      username: ok && body.result ? body.result.username : undefined,
+    });
+  } catch (error) {
+    return res.status(503).json({
+      ok: false,
+      error: 'telegram unreachable',
+      reason: error && error.name ? error.name : 'network error',
+      latencyMs: Date.now() - started,
+    });
+  }
+});
+
 // Readiness is separate from liveness and never returns secret values.
 app.get('/ready', (req, res) => {
   const readiness = getReadiness(process.env);
@@ -486,14 +515,15 @@ function startTelegramPolling() {
   let busy = false;
   let failures = 0;
   let backoffUntil = 0;
+  const apiBase = process.env.TELEGRAM_API_BASE || 'https://api.telegram.org';
   console.log('[telegram] polling mode enabled (webhook disabled)');
-  fetch('https://api.telegram.org/bot' + token + '/deleteWebhook', { method: 'POST' }).catch(() => {});
+  fetch(apiBase + '/bot' + token + '/deleteWebhook', { method: 'POST' }).catch(() => {});
   setInterval(async () => {
     if (busy || Date.now() < backoffUntil) return;
     busy = true;
     try {
       const updatesUrl =
-        'https://api.telegram.org/bot' + token +
+        apiBase + '/bot' + token +
         '/getUpdates?timeout=20&allowed_updates=' + encodeURIComponent(JSON.stringify(['callback_query'])) +
         (offset ? '&offset=' + offset : '');
       const response = await fetchWithTimeout(updatesUrl, {}, 35000);

@@ -25,6 +25,7 @@ async function publishPost(plan, post, { telegram = {}, vk = {}, mediaDir, fetch
           post,
           mediaDir,
           fetchImpl,
+          apiBase: telegram.apiBase,
         });
       } else if (channel === 'vk') {
         results.vk = await publishVk({
@@ -94,6 +95,7 @@ async function runDue({
           post,
           mediaDir,
           fetchImpl,
+          apiBase: telegram.apiBase,
         });
         setPostStatus(plan, post.id, 'awaiting_approval', {
           preview,

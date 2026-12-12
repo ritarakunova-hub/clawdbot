@@ -67,7 +67,7 @@ async function apiCall(method, payload) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) throw new Error('TELEGRAM_BOT_TOKEN is not configured');
 
-  const url = 'https://api.telegram.org/bot' + token + '/' + method;
+  const url = (process.env.TELEGRAM_API_BASE || 'https://api.telegram.org') + '/bot' + token + '/' + method;
   let response;
   try {
     response = await fetch(url, {

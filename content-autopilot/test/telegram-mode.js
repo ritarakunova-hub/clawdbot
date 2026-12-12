@@ -31,6 +31,7 @@ function waitFor(url, timeoutMs = 10000) {
       INTERNAL_API_SECRET: 'internal',
       ENABLE_CRON: 'false',
       ENABLE_AUTOPOST: 'false',
+      TELEGRAM_API_BASE: 'http://127.0.0.1:9',
     },
     stdio: ['ignore', 'ignore', 'ignore'],
   });
@@ -44,6 +45,13 @@ function waitFor(url, timeoutMs = 10000) {
     });
     assert.equal(response.status, 409, 'в polling режиме webhook отключён');
     console.log('OK: TELEGRAM_MODE=polling отключает webhook (409)');
+
+    const health = await fetch('http://127.0.0.1:' + PORT + '/health/telegram');
+    const healthBody = await health.json();
+    assert.equal(health.status, 503, 'недоступный Telegram даёт 503');
+    assert.equal(healthBody.ok, false);
+    assert.ok(!JSON.stringify(healthBody).includes('000:test'), 'токен не утекает в диагностику');
+    console.log('OK: /health/telegram не раскрывает токен и сообщает недоступность');
   } finally {
     child.kill();
     await new Promise((resolve) => child.once('exit', resolve));
