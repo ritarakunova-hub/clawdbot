@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const CHANNELS = ['telegram', 'vk'];
-const STATUSES = ['draft', 'approved', 'awaiting_approval', 'published', 'failed', 'cancelled'];
+const STATUSES = ['draft', 'approved', 'awaiting_approval', 'publishing', 'published', 'failed', 'cancelled'];
 
 function isIsoDate(value) {
   return typeof value === 'string' && !Number.isNaN(Date.parse(value));
@@ -53,6 +53,7 @@ function validatePlan(plan, mediaBaseDir) {
     if (!STATUSES.includes(status)) throw new Error('Пост ' + id + ': неизвестный статус ' + status);
 
     return {
+      ...raw,
       id,
       publishAt: new Date(raw.publishAt).toISOString(),
       channels: [...new Set(raw.channels)],
@@ -60,6 +61,7 @@ function validatePlan(plan, mediaBaseDir) {
       media: normalizeMedia(raw.media, mediaBaseDir),
       status,
       results: raw.results && typeof raw.results === 'object' ? raw.results : {},
+      preview: raw.preview && typeof raw.preview === 'object' ? raw.preview : undefined,
     };
   });
 

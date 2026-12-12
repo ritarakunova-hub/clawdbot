@@ -85,6 +85,31 @@ Handoff mode remains the default: no VK or channel tokens are required for it.
 Direct publishing is available only through the opt-in autoposter below, which is
 an internal studio tool, not the public product.
 
+## Telegram transport: один режим
+
+```env
+TELEGRAM_MODE=webhook   # или polling
+```
+
+- `webhook` — updates приходят на `/telegram/webhook`, проверяется secret header.
+- `polling` — сервер сам вызывает `getUpdates`, webhook удаляется; в этом режиме
+  webhook-эндпоинт отвечает `409`.
+- Оба режима одновременно не работают. `TELEGRAM_POLLING=true` поддерживается
+  для совместимости и трактуется как `polling`.
+
+Сетевые запросы идут через `src/net.js`: таймаут `NETWORK_TIMEOUT_MS`
+(по умолчанию 20 000 мс), long polling — 35 000 мс, backoff при ошибках.
+Прокси задаётся на сервере (`HTTPS_PROXY`, `NO_PROXY`); для Node.js 24 —
+`NODE_USE_ENV_PROXY=1`. Токены и пароли прокси в логи не пишутся.
+
+## Карусели
+
+Визуальные правила: `docs/CAROUSEL_DESIGN_SYSTEM.md`.
+Процесс: `docs/AGENT_WORKFLOW.md`.
+Демо-рендер: `carousels/render_demo.py`, результаты в
+`output/carousels/YYYY-MM-DD-name/` (`vk/`, `telegram/`, `copy.md`,
+`preview.png`, `design-notes.md`).
+
 ## Autoposter (opt-in, internal)
 
 Publishes approved posts from a monthly content plan to Telegram and VK. Off by

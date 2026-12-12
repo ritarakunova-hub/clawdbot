@@ -113,6 +113,8 @@ async function runDue({
       continue;
     }
 
+    setPostStatus(plan, post.id, 'publishing', { publishingAt: new Date().toISOString() });
+    savePlan(planFile, plan);
     const result = await publishPost(plan, post, { telegram, vk, mediaDir, fetchImpl, logFile });
     if (result.status === 'published') report.published += 1;
     else report.failed += 1;
@@ -127,9 +129,15 @@ async function approvePost({ planFile, mediaDir, logFile, postId, telegram = {},
   const plan = loadPlan(planFile, mediaDir);
   const post = plan.posts.find((item) => item.id === postId);
   if (!post) throw new Error('Пост не найден: ' + postId);
-  if (!['awaiting_approval', 'approved'].includes(post.status)) {
+  if (post.status !== 'awaiting_approval') {
     throw new Error('Пост в статусе ' + post.status + ', публиковать нельзя');
   }
+
+  // Состояние операции сохраняется до внешней отправки: при падении процесса
+  // пост останется в publishing и не будет опубликован повторно автоматически.
+  setPostStatus(plan, post.id, 'publishing', { publishingAt: new Date().toISOString() });
+  savePlan(planFile, plan);
+
   const result = await publishPost(plan, post, { telegram, vk, mediaDir, fetchImpl, logFile });
   savePlan(planFile, plan);
   return result;
@@ -139,6 +147,9 @@ async function cancelPost({ planFile, mediaDir, logFile, postId }) {
   const plan = loadPlan(planFile, mediaDir);
   const post = plan.posts.find((item) => item.id === postId);
   if (!post) throw new Error('Пост не найден: ' + postId);
+  if (post.status !== 'awaiting_approval') {
+    throw new Error('Пост в статусе ' + post.status + ', отменять нельзя');
+  }
   setPostStatus(plan, post.id, 'cancelled', { cancelledAt: new Date().toISOString() });
   savePlan(planFile, plan);
   appendLog(logFile, { id: post.id, action: 'cancelled' });
