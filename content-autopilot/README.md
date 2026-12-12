@@ -110,6 +110,16 @@ TELEGRAM_MODE=webhook   # или polling
 `output/carousels/YYYY-MM-DD-name/` (`vk/`, `telegram/`, `copy.md`,
 `preview.png`, `design-notes.md`).
 
+## Навыки агента
+
+Проектные навыки — `.claude/skills/`:
+`taina-brand`, `taina-content-strategy`, `taina-cross-platform`,
+`vk-content`, `vk-clips`, `taina-editorial-design`,
+`taina-content-analytics`. Внешние (MIT) — Instagram и YouTube,
+см. `.claude/skills/EXTERNAL_SKILLS.md`.
+Стратегия: `docs/SOCIAL_MEDIA_STRATEGY.md`, голос: `docs/TAINA_BRAND_VOICE.md`,
+правила площадок: `docs/PLATFORM_RULES.md`, аналитика: `docs/CONTENT_ANALYTICS.md`.
+
 ## Autoposter (opt-in, internal)
 
 Publishes approved posts from a monthly content plan to Telegram and VK. Off by

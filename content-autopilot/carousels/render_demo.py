@@ -368,6 +368,7 @@ def cream_series():
     save_set('2026-12-13-cream-order', slides, copy_text, notes)
 
 
-dark_series()
-cream_series()
-print('done')
+if __name__ == '__main__':
+    dark_series()
+    cream_series()
+    print('done')
