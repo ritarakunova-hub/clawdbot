@@ -6,7 +6,8 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "test": "node test/run.js && node test/smoke.js && node test/autoposter.js && node test/autoposter-decide.js && node test/autoposter-state.js && node test/telegram-mode.js"
+    "test": "node test/run.js && node test/smoke.js && node test/autoposter.js && node test/autoposter-decide.js && node test/autoposter-state.js && node test/telegram-mode.js && node test/skills-integrity.js",
+    "skills:install": "node scripts/install-skills.js"
   },
   "dependencies": {
     "express": "^4.19.2",

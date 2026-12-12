@@ -104,3 +104,26 @@
 - Внешние IG/YT-навыки не прогонялись на полном цикле (кроме рендера карусели).
 - Production не менялся: сервер и текущий автопостер не перезапускались.
 - Секреты не запрашивались и не передавались.
+
+## 11. Механизм подключения навыков
+
+DSH не читает `.claude/skills`. Рабочий корень — `<projectRoot>/.dsh/skills`.
+Добавлен `scripts/install-skills.js` и `npm run skills:install`: копирует
+29 навыков в `.dsh/skills`. Проверено основным агентом: каталог DSH показал
+все навыки, `skill taina-brand` и `skill taina-editorial-design` загрузились.
+Подробно: `docs/SKILLS_INTEGRATION.md`.
+
+## 12. QA и визуальный аудит
+
+- `docs/QA_GATE.md` — обязательные проверки перед выдачей.
+- `carousels/qa_check.py` — размеры, имена, дубли, 0 проблем на 12 слайдах.
+- `output/2026-12-14-ai-system/visual-audit.md` — разбор каждого слайда.
+- `qa-signoff.md` — подписанный чек-лист.
+- `composition-library/` — крупный объект и сравнение в двух направлениях.
+
+## 13. Тесты
+
+`npm test` — exit 0, включая `skills-integrity`: 29 навыков, kebab-case,
+frontmatter, отсутствие WoopSocial и секретов, синхронизация копии.
+
+Production не менялся, публикация не выполнялась.

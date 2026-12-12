@@ -119,6 +119,8 @@ TELEGRAM_MODE=webhook   # или polling
 см. `.claude/skills/EXTERNAL_SKILLS.md`.
 Стратегия: `docs/SOCIAL_MEDIA_STRATEGY.md`, голос: `docs/TAINA_BRAND_VOICE.md`,
 правила площадок: `docs/PLATFORM_RULES.md`, аналитика: `docs/CONTENT_ANALYTICS.md`.
+Интеграция с DSH: `docs/SKILLS_INTEGRATION.md` (`npm run skills:install`).
+Контроль качества: `docs/QA_GATE.md`, проверка рендера: `python carousels/qa_check.py <dir>`.
 
 ## Autoposter (opt-in, internal)
 
