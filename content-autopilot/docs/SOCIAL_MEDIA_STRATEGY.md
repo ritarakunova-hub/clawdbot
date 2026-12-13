@@ -58,3 +58,37 @@ VK-пост, VK Клип, Telegram-пост, YouTube Shorts и длинное в
 
 Не выдумывать кейсы, цифры, отзывы. Не публиковать без владельца.
 Не подключать сторонние автопостеры. Не обещать результат, которого не было.
+
+## Архитектура 2027 (фундамент, не запуск)
+
+Центральные документы:
+- `taina-editorial-strategy.md` — MEDIA / LAB / STUDIO / CULTURE;
+- `taina-visual-identity.md` — Mystical Editorial · Art Nouveau · Dark Femme;
+- `taina-journal-concept.md` — журнал, январь 2027;
+- `begemot-character.md` — канон Бегемота;
+- `culture-projects.md` — фильм и интервью.
+
+### Рубрики
+
+- MEDIA: THE FUTURE IS NOW, HUMAN × MACHINE, THE BUSINESS OF AI, THE CREATIVE MIND.
+- LAB: THE AI EXPERIMENT, INSIDE TAINA, SYSTEMS THAT WORK, CASE STUDIES.
+- STUDIO: AUTOMATION CONSULTING, TAINA ORIGINALS, BUSINESS SOLUTIONS, ONE TOOL, ONE TASK.
+- CULTURE: THE ART OF SEEING, PEOPLE & IDEAS, TAINA JOURNAL.
+- CHARACTER: BEGEMOT THINKS, BEGEMOT TESTS, BEGEMOT KNOWS, BEGEMOT ASKS.
+
+### Требования к SMM-системе
+
+1. Одна тема → разные материалы под VK, Telegram, YouTube; без копирования.
+2. VK — основная площадка; Telegram — интеллектуальное пространство.
+3. Публикация только после подтверждения владельца.
+4. Dark и Cream не смешивать в одной публикации.
+5. Журнальные визуалы — через существующий рендер, без нового сервиса.
+6. Бегемот — только канонический образ.
+7. Никаких выдуманных кейсов, цифр и интервью.
+
+### Что пока не реализовано
+
+- тип поста `journal` и журнальные шаблоны;
+- архив выпусков;
+- публикация Instagram/YouTube;
+- аналитика по рубрикам.
