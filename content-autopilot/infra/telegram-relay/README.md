@@ -17,6 +17,16 @@
 
 ### Деплой
 
+**Вариант A — через браузер, без терминала:**
+
+1. Cloudflare Dashboard → Workers & Pages → Create Worker.
+2. Название `taina-telegram-relay`, Deploy.
+3. Edit code → вставить содержимое `worker.js` → Deploy.
+4. Settings → Variables → Add secret: имя `BOT_TOKEN`, значение — токен бота.
+5. Скопировать адрес `https://taina-telegram-relay.<account>.workers.dev`.
+
+**Вариант B — через терминал:**
+
 ```bash
 cd content-autopilot/infra/telegram-relay
 npx wrangler login
@@ -27,6 +37,16 @@ npx wrangler secret put BOT_TOKEN
 `BOT_TOKEN` — токен бота (тот же, что `TELEGRAM_BOT_TOKEN` на сервере).
 
 ### Подключение на сервере
+
+```bash
+RELAY_URL=https://taina-telegram-relay.<account>.workers.dev bash apply.sh
+```
+
+Скрипт `apply.sh` сохраняет бэкап env, прописывает `TELEGRAM_API_BASE`,
+перезапускает SMM и проверяет `/health/telegram` и логи.
+`rollback.sh` возвращает прямой `api.telegram.org`.
+
+Вручную:
 
 ```env
 TELEGRAM_API_BASE=https://taina-telegram-relay.<account>.workers.dev
