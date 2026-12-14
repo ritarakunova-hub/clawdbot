@@ -16,6 +16,9 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+// Яндекс.Метрика включается только при заданном PUBLIC_YM_ID.
+// Пока счётчика нет — скрипт не подключается и данные не собираются.
+const ymId = import.meta.env.PUBLIC_YM_ID;
 
 // Структурированные данные (Этап 14, SEO) — только подтверждённые факты
 // (CLAUDE.md, «Реальные данные»): название, описание, реальные каналы
@@ -91,6 +94,42 @@ const jsonLd = [
     <link rel="preload" as="font" type="font/woff2" href={serifCyrillic500} crossorigin="anonymous" />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    {
+      ymId && (
+        <script is:inline define:vars={{ ymId }}>
+          (function (m, e, t, r, i, k, a) {
+            m[i] =
+              m[i] ||
+              function () {
+                (m[i].a = m[i].a || []).push(arguments);
+              };
+            m[i].l = 1 * new Date();
+            for (var j = 0; j < document.scripts.length; j++) {
+              if (document.scripts[j].src === r) return;
+            }
+            (k = e.createElement(t)), (a = e.getElementsByTagName(t)[0]), (k.async = 1), (k.src = r), a.parentNode.insertBefore(k, a);
+          })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
+          ym(ymId, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true });
+          document.addEventListener('click', function (event) {
+            var node = event.target;
+            var link = node && node.closest ? node.closest('a') : null;
+            if (!link) return;
+            var href = link.getAttribute('href') || '';
+            var goal = '';
+            if (href.indexOf('t.me/') !== -1) goal = 'telegram_click';
+            else if (href.indexOf('vk.ru/') !== -1) goal = 'vk_click';
+            else if (href.indexOf('/checklist') !== -1) goal = 'checklist_open';
+            else if (href.indexOf('/sample') !== -1) goal = 'sample_open';
+            else if (href.indexOf('/process-map') !== -1) goal = 'process_map_open';
+            else if (href.indexOf('/portfolio') !== -1) goal = 'portfolio_open';
+            else if (href.indexOf('/founder') !== -1) goal = 'founder_open';
+            else if (href.indexOf('#calculator') !== -1) goal = 'calculator_open';
+            if (goal) ym(ymId, 'reachGoal', goal);
+          });
+        </script>
+      )
+    }
   </head>
   <body id="top">
     <a class="skip-link" href="#main">Перейти к содержимому</a>
