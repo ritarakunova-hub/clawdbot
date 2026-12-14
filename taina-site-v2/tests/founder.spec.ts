@@ -21,8 +21,9 @@ test.describe('Страница основателя', () => {
     await expect(projects).toHaveCount(3);
     await expect(projects.nth(0)).toContainText('TAINA Knowledge Map');
     await expect(projects.nth(0)).toContainText('Ранний доступ готовится');
-    await expect(projects.nth(1)).toContainText('Прототип');
+    await expect(projects.nth(1)).toContainText('Внутренний инструмент');
     await expect(projects.nth(2)).toContainText('RAG Knowledge Search');
+    await expect(projects.nth(2)).toContainText('Прототип');
 
     // Принципы и блок прозрачности.
     await expect(page.locator('.principles li')).toHaveCount(3);

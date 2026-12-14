@@ -34,14 +34,16 @@ test.describe('Подход TAINA: от задачи к решению', () => {
     expect(animationName).toBe('none');
   });
 
-  test('первый экран объясняет результат разбора, а не обещает универсальный ассистент', async ({ page }) => {
+  test('первый экран объясняет направление и ведёт на разбор', async ({ page }) => {
     await page.goto('/');
 
-    await expect(page.locator('.hero .lead')).toContainText('Внедрение не входит');
-    await expect(page.locator('.hero .lead')).toContainText('до трёх рекомендаций');
-    await expect(page.locator('.hero .lead')).not.toContainText('Я строю AI-ассистентов');
-    await expect(page.locator('.hero .actions').getByRole('link').first()).toHaveText('AI-разбор · 5 000 ₽');
-    await expect(page).toHaveTitle('TAINA — AI-продукты и автоматизация бизнеса');
+    await expect(page.locator('.hero .lead')).toContainText('рабочие системы');
+    await expect(page.locator('.hero .clarify')).toContainText('Три направления');
+    await expect(page.locator('.hero .clarify')).toContainText('60 минут');
+    await expect(page.locator('.hero .lead')).not.toContainText('решит всё');
+    await expect(page.locator('.hero .actions').getByRole('link').first()).toHaveText('Записаться на разбор');
+    await expect(page.locator('.hero .assurance')).toContainText('5 000 ₽');
+    await expect(page).toHaveTitle('TAINA — студия AI-продуктов и автоматизации');
   });
 
 });
