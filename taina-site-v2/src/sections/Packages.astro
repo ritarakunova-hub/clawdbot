@@ -2,12 +2,12 @@
 import Section from '@/components/Section.astro';
 import Container from '@/components/Container.astro';
 import Button from '@/components/Button.astro';
-import { packages, knowledgeMap, assistant, segments, infrastructure } from '@/content/prices';
+import { packages, knowledgeMap, assistant, smmAutomation, segments, infrastructure } from '@/content/prices';
 ---
 
 <Section id="packages" label="Решения">
   <Container>
-    <h2 data-reveal>Сначала понять задачу. Затем выбирать инструмент.</h2>
+    <h2 data-reveal>Разбор — первый шаг. Дальше — три направления.</h2>
 
     <div class="segments">
       {
@@ -61,6 +61,13 @@ import { packages, knowledgeMap, assistant, segments, infrastructure } from '@/c
         <p>{assistant.description}</p>
         <Button href="#contact" variant="outline" size="sm">Обсудить пилот</Button>
       </article>
+      <article class="card" data-reveal>
+        <p class="badge">{smmAutomation.status}</p>
+        <h3>{smmAutomation.title}</h3>
+        <p>{smmAutomation.description}</p>
+        <p class="fine">{smmAutomation.priceNote}</p>
+        <Button href="https://vk.ru/tainastudio" variant="outline" size="sm">Смотреть, как это работает</Button>
+      </article>
     </div>
 
     <div class="infra" data-reveal>
@@ -79,7 +86,6 @@ import { packages, knowledgeMap, assistant, segments, infrastructure } from '@/c
 
 <script>
   import { isReducedMotion } from '@/lib/a11y';
-
   const cards = document.querySelectorAll<HTMLLIElement>('#packages-grid .card');
   const canTilt = matchMedia('(pointer: fine)').matches;
   const MAX_TILT = 4;
@@ -140,3 +146,182 @@ import { packages, knowledgeMap, assistant, segments, infrastructure } from '@/c
     card.addEventListener('pointercancel', release);
   });
 </script>
+
+<style>
+  .segments {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-5);
+    margin: var(--space-7) 0 var(--space-6);
+  }
+
+  .segment {
+    border-top: 1px solid var(--color-line);
+    padding-top: var(--space-4);
+  }
+
+  .segment .k {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+  }
+
+  .segment p {
+    margin: 0;
+    color: var(--color-sand);
+    line-height: 1.55;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--space-5);
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+    border: 1px solid var(--color-line);
+    border-radius: 2px;
+  }
+
+  .card::before {
+    content: '';
+    display: block;
+    width: 56px;
+    height: 1px;
+    background: var(--color-gold);
+    margin-bottom: var(--space-2);
+  }
+
+  .badge {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+  }
+
+  .card h3 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+    line-height: 1.05;
+    color: var(--color-ivory);
+  }
+
+  .for-whom {
+    margin: 0;
+    color: var(--color-sand);
+    line-height: 1.5;
+  }
+
+  .price {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    color: var(--color-gold);
+  }
+
+  .description {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--color-ivory);
+    line-height: 1.6;
+  }
+
+  .sample-link {
+    align-self: flex-start;
+    color: var(--color-gold);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
+  }
+
+  .card :global(.btn) {
+    margin-top: var(--space-4);
+    align-self: flex-start;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-5);
+    margin-top: var(--space-5);
+  }
+
+  .infra {
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .infra .eyebrow {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+  }
+
+  .infra h3 {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    color: var(--color-ivory);
+  }
+
+  .measure {
+    max-width: 62ch;
+  }
+
+  .lede {
+    color: var(--color-sand);
+    line-height: 1.6;
+  }
+
+  .checklist {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-5) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .checklist li {
+    display: flex;
+    gap: var(--space-3);
+    color: var(--color-ivory);
+    line-height: 1.5;
+  }
+
+  .checklist li::before {
+    content: '—';
+    color: var(--color-gold);
+  }
+
+  .infra-note {
+    color: var(--color-sand);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .fine {
+    margin: 0;
+    color: var(--color-sand);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+</style>
