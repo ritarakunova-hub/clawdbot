@@ -1,0 +1,8 @@
+name = "taina-telegram-relay"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Секрет BOT_TOKEN задаётся командой:
+#   npx wrangler secret put BOT_TOKEN
+# Значение — токен бота из TELEGRAM_BOT_TOKEN на сервере.
+# В этот файл токен не записывать.
