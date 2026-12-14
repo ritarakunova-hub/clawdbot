@@ -24,7 +24,7 @@ for (const folder of skills) {
   assert.match(body, /^---\r?\n/, 'frontmatter отсутствует: ' + name);
   assert.match(body, new RegExp('name:\\s*' + name), 'name не совпадает с папкой: ' + name);
   assert.match(body, /description:\s*\S/, 'description пустой: ' + name);
-  assert.ok(!/curl\s+-fsSL|bash\s*<\s*\(/.test(body), 'опасная установка в навыке: ' + name);
+  assert.ok(!/curl\s+[^\n|]*\|\s*(?:ba)?sh|bash\s*<\s*\(/.test(body), 'опасная установка в навыке: ' + name);
   assert.ok(!/api_key=[A-Za-z0-9]/.test(body), 'похоже на секрет: ' + name);
 }
 

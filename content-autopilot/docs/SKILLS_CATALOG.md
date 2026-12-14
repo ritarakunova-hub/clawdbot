@@ -3,6 +3,9 @@
 Все навыки лежат в `.claude/skills` (источник) и синхронизируются в
 `.dsh/skills` командой `npm run skills:install`.
 
+Всего: **82 навыка** — 29 TAINA/Instagram/YouTube + 53 маркетинговых
+(`coreyhaines31/marketingskills`, MIT).
+
 ## Свои навыки
 
 | Навык | Когда вызывать | Результат |
@@ -50,6 +53,22 @@
 | `yt-audit` | аудит канала |
 
 Загрузка YouTube — **вручную**, OAuth/API не подключены.
+
+## Маркетинг (внешние, MIT)
+
+Установлены 53 навыка `coreyhaines31/marketingskills` (commit `913b902`).
+Происхождение и проверка — `SKILLS_PROVENANCE.md`.
+
+| Группа | Навыки |
+|---|---|
+| Стратегия и оффер | `product-marketing`, `marketing-plan`, `offers`, `pricing`, `marketing-ideas`, `marketing-psychology`, `marketing-council`, `launch` |
+| CRO и захват | `cro`, `lead-magnets`, `popups`, `free-tools`, `signup`, `onboarding`, `paywalls`, `ab-testing` |
+| Копирайтинг | `copywriting`, `copy-editing`, `social`, `emails`, `cold-email`, `sales-enablement` |
+| Аналитика | `analytics`, `conversion-tracking`, `attribution`, `revops` |
+| Поиск и контент | `seo-audit`, `ai-seo`, `content-strategy`, `schema`, `site-architecture`, `programmatic-seo`, `link-building`, `directory-submissions`, `public-relations`, `competitors`, `competitor-profiling`, `reverse-engineer-marketing`, `customer-research`, `community-marketing`, `co-marketing`, `referrals`, `influencer-marketing`, `events`, `prospecting` |
+| Каналы и креатив | `ads`, `ad-creative`, `aso`, `sms`, `video`, `image`, `churn-prevention`, `marketing-loops` |
+
+Аудит и план лидогенерации: `deliverables/marketing-audit-2026-12-15.md`.
 
 ## Проверено
 
