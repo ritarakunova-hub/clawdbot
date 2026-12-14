@@ -19,6 +19,12 @@ const { title, description } = Astro.props;
 // Яндекс.Метрика включается только при заданном PUBLIC_YM_ID.
 // Пока счётчика нет — скрипт не подключается и данные не собираются.
 const ymId = import.meta.env.PUBLIC_YM_ID;
+// Обезличенный счётчик событий на нашем Cloudflare Worker.
+// Не использует cookies и не сохраняет IP; можно отключить, задав пустую строку.
+const trackUrl =
+  import.meta.env.PUBLIC_TRACK_URL === undefined
+    ? 'https://taina-telegram-relay.ritarakunova-1dc.workers.dev/track'
+    : import.meta.env.PUBLIC_TRACK_URL;
 
 // Структурированные данные (Этап 14, SEO) — только подтверждённые факты
 // (CLAUDE.md, «Реальные данные»): название, описание, реальные каналы
@@ -127,6 +133,47 @@ const jsonLd = [
             else if (href.indexOf('#calculator') !== -1) goal = 'calculator_open';
             if (goal) ym(ymId, 'reachGoal', goal);
           });
+        </script>
+      )
+    }
+
+    {
+      trackUrl && (
+        <script is:inline define:vars={{ trackUrl }}>
+          (function () {
+            if (navigator.doNotTrack === '1') return;
+            var host = location.hostname;
+            if (host === 'localhost' || host === '127.0.0.1' || host === '::1') return;
+            function send(event) {
+              try {
+                var body = JSON.stringify({ event: event, path: location.pathname });
+                if (navigator.sendBeacon) {
+                  navigator.sendBeacon(trackUrl, new Blob([body], { type: 'text/plain' }));
+                } else {
+                  fetch(trackUrl, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: body, keepalive: true });
+                }
+              } catch (error) {
+                /* аналитика не должна ломать страницу */
+              }
+            }
+            send('page_view');
+            document.addEventListener('click', function (event) {
+              var node = event.target;
+              var link = node && node.closest ? node.closest('a') : null;
+              if (!link) return;
+              var href = link.getAttribute('href') || '';
+              var goal = '';
+              if (href.indexOf('t.me/') !== -1) goal = 'telegram_click';
+              else if (href.indexOf('vk.ru/') !== -1) goal = 'vk_click';
+              else if (href.indexOf('/checklist') !== -1) goal = 'checklist_open';
+              else if (href.indexOf('/sample') !== -1) goal = 'sample_open';
+              else if (href.indexOf('/process-map') !== -1) goal = 'process_map_open';
+              else if (href.indexOf('/portfolio') !== -1) goal = 'portfolio_open';
+              else if (href.indexOf('/founder') !== -1) goal = 'founder_open';
+              else if (href.indexOf('#calculator') !== -1) goal = 'calculator_open';
+              if (goal) send(goal);
+            });
+          })();
         </script>
       )
     }
