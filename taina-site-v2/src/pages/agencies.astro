@@ -1,0 +1,268 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Section from '@/components/Section.astro';
+import Container from '@/components/Container.astro';
+import Button from '@/components/Button.astro';
+
+const botStart = 'https://t.me/taina_sales_bot?start=agencies_site';
+const partnerStart = 'https://t.me/taina_sales_bot?start=partner_site';
+---
+
+<Layout
+  title="Для event- и production-агентств — TAINA"
+  description="Разбор процессов event-, production- и creative-агентств: брифы, сметы, подрядчики, правки. 60 минут, карта процесса, узкие места и до трёх первых шагов. 5 000 ₽, возврат 7 дней."
+  ogImage="/img/og-agencies.jpg"
+>
+  <Section id="agencies" label="Агентствам">
+    <Container>
+      <div class="intro">
+        <p class="eyebrow" data-reveal>Агентствам и студиям</p>
+        <h1 data-reveal>Когда проект держится<br />на памяти продюсера</h1>
+        <p class="lede" data-reveal>
+          Брифы — в чатах, сметы — в таблицах, правки — в переписке, маржа — в конце
+          проекта. Разбираю один процесс event-, production- или creative-агентства:
+          за 60 минут — карта, узкие места и до трёх первых шагов.
+        </p>
+        <div class="cta" data-reveal>
+          <Button href={botStart}>Начать разбор в Telegram</Button>
+          <Button href="/sample" variant="outline">Пример резюме</Button>
+        </div>
+        <p class="micro" data-reveal>
+          60 минут · 5 000 ₽ · возврат 7 дней, если не подойдёт. Это консультация,
+          а не внедрение.
+        </p>
+      </div>
+
+      <div class="pains" data-reveal>
+        <h2>Знакомо?</h2>
+        <ul>
+          <li>Бриф и правки живут в трёх чатах, и никто не помнит, какая версия последняя.</li>
+          <li>Смету собираем заново под каждый проект — хотя половина шагов повторяется.</li>
+          <li>Новый продюсер месяц вникает, потому что «так принято» нигде не записано.</li>
+          <li>Подрядчики, документы и ответы клиенту — в разных местах; что-то теряется.</li>
+          <li>Маржу видно только в конце, когда уже поздно что-то менять.</li>
+        </ul>
+      </div>
+
+      <div class="offer" data-reveal>
+        <p class="eyebrow">Разбор одного процесса</p>
+        <h2>60 минут, после которых<br />есть карта и первые шаги</h2>
+        <p>
+          Вы выбираете один процесс: приём брифа, подготовка сметы, работа с
+          подрядчиками, согласование правок или онбординг продюсера. Мы собираем
+          карту «как есть», находим узкие места и выбираем до трёх шагов, что
+          делать первым.
+        </p>
+        <ul class="checks">
+          <li>60 минут онлайн, без подготовки и внедрения</li>
+          <li>Карта процесса и до трёх рекомендаций</li>
+          <li>Краткое резюме, которое можно показать команде</li>
+          <li>5 000 ₽ · возврат 5 000 ₽ в течение 7 дней, если не подойдёт</li>
+        </ul>
+        <div class="cta">
+          <Button href={botStart}>Написать «разбор» в Telegram</Button>
+          <Button href="/process-map" variant="outline">Посмотреть шаблон карты</Button>
+        </div>
+        <p class="micro">
+          Отвечает Маргарита, основатель TAINA. Без давления и без «ИИ под ключ».
+        </p>
+      </div>
+
+      <div class="why" data-reveal>
+        <h2>Почему я</h2>
+        <p>
+          Я пришла в работу с процессами из кино: на съёмках хаос — норма, и его
+          собирают в сцены, свет и график. Потом то же самое оказалось в бизнесе:
+          заявки, брифы, сметы, подрядчики. Я не продаю «ИИ ради ИИ» — сначала
+          смотрю, где на самом деле теряется время, и только потом решаем, нужна
+          ли автоматизация.
+        </p>
+        <p>
+          Пример резюме на странице <a href="/sample">«Пример резюме»</a> —
+          демонстрационный: он показывает формат, а не кейс клиента. Клиентские
+          кейсы появятся после первых разборов — с разрешения клиентов.
+        </p>
+      </div>
+
+      <div class="steps" data-reveal>
+        <h2>Как проходит</h2>
+        <ol>
+          <li><strong>Пишете в Telegram.</strong> Бот задаст три коротких вопроса: какой процесс, сколько человек в команде, как удобно связаться.</li>
+          <li><strong>Встречаемся на 60 минут.</strong> Собираем карту процесса, отмечаем, где ждёт, кто трогает и что теряется.</li>
+          <li><strong>Получаете резюме.</strong> Карта, узкие места и до трёх рекомендаций — что делать первым. Дальше решаете сами.</li>
+        </ol>
+      </div>
+
+      <div class="partners" data-reveal>
+        <h2>Партнёрам</h2>
+        <p>
+          Если у вас есть клиенты, у которых заявки, брифы или знания живут в
+          переписке и таблицах, — можем обсудить субподряд или партнёрство.
+          Разбор остаётся за мной, вы сохраняете отношения с клиентом.
+        </p>
+        <Button href={partnerStart} variant="outline">Написать «партнёр» в Telegram</Button>
+      </div>
+
+      <div class="actions" data-reveal>
+        <Button href="/checklist" variant="text">Чек-лист «7 признаков»</Button>
+        <Button href="/goal-guide" variant="text">Гайд «Год без хаоса»</Button>
+        <Button href="/" variant="text">На главную</Button>
+      </div>
+    </Container>
+  </Section>
+</Layout>
+
+<style>
+  .intro {
+    max-width: 900px;
+  }
+
+  .eyebrow {
+    color: var(--color-gold);
+    font-size: var(--text-sm);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin-top: var(--space-2);
+    font-size: clamp(2.4rem, 6vw, 4.6rem);
+    line-height: 1.02;
+  }
+
+  .lede {
+    margin-top: var(--space-5);
+    color: var(--color-sand);
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    max-width: 760px;
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .micro {
+    margin-top: var(--space-3);
+    color: var(--color-sand);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .pains,
+  .why,
+  .steps,
+  .partners {
+    max-width: 860px;
+    margin-top: var(--space-8);
+  }
+
+  h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    line-height: 1.1;
+    margin-bottom: var(--space-4);
+  }
+
+  .pains ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .pains li {
+    position: relative;
+    padding-left: 26px;
+    color: var(--color-sand);
+    line-height: 1.55;
+    font-size: var(--text-base);
+  }
+
+  .pains li::before {
+    content: '◆';
+    position: absolute;
+    left: 0;
+    top: 0.05em;
+    color: var(--color-ruby);
+    font-size: 0.7em;
+  }
+
+  .offer {
+    margin-top: var(--space-8);
+    padding: clamp(24px, 4vw, 48px);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 6px;
+    background: rgba(26, 26, 31, 0.55);
+    max-width: 900px;
+  }
+
+  .offer h2 {
+    margin-top: var(--space-2);
+  }
+
+  .offer p {
+    color: var(--color-sand);
+    line-height: 1.6;
+    max-width: 720px;
+  }
+
+  .checks {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-5) 0 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .checks li {
+    position: relative;
+    padding-left: 26px;
+    color: var(--color-ink);
+    line-height: 1.5;
+  }
+
+  .checks li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--color-gold);
+  }
+
+  .why p,
+  .partners p {
+    color: var(--color-sand);
+    line-height: 1.6;
+    font-size: var(--text-base);
+    margin-bottom: var(--space-3);
+  }
+
+  .why a {
+    color: var(--color-gold);
+  }
+
+  .steps ol {
+    margin: 0;
+    padding-left: 1.3em;
+    display: grid;
+    gap: var(--space-3);
+    color: var(--color-sand);
+    line-height: 1.55;
+  }
+
+  .steps strong {
+    color: var(--color-ink);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-8);
+  }
+</style>
