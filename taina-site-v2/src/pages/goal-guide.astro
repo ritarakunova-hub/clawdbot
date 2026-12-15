@@ -29,7 +29,10 @@ import Button from '@/components/Button.astro';
         <a class="download-btn" href="/downloads/god-bez-haosa-2027.pdf" download>
           Скачать практикум — PDF, 10 страниц
         </a>
-        <p class="free">Бесплатно. Без почты и регистрации.</p>
+        <p class="free">
+          Бесплатно. Без почты и регистрации. Если нет 45 минут —
+          <a href="/downloads/bystryy-start-2027.pdf" download>быстрый старт на одну страницу</a>.
+        </p>
       </div>
 
       <div class="inside" data-reveal>
@@ -122,6 +125,10 @@ import Button from '@/components/Button.astro';
     margin-top: var(--space-3);
     color: var(--color-sand);
     font-size: var(--text-sm);
+  }
+
+  .free a {
+    color: var(--color-gold);
   }
 
   .inside {
