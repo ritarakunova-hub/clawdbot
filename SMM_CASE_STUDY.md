@@ -73,7 +73,7 @@ Telegram (личный чат владельца)
 ```
 
 - **Технологии:** Node.js 22, Express 4, node-cron, Telegram Bot API, VK API 5.199, JSON-хранилище на persistent volume, Docker, Caddy (HTTPS), GitHub Actions.
-- **Новые платные сервисы не подключались.** Amvera не используется; архитектура не менялась без необходимости.
+- **Новые платные сервисы не подключались.** Текущий хостинг TAINA — **UFO** (VPS Brachium[RU], `45.12.114.222`); перенос с UFO не предлагается без технической причины; архитектура не менялась без необходимости.
 - **Хранилище:** `pending.json` (handoff) и `content-plan.json` (autopost) пишутся атомарно: temp + `fsync` + rename; лог и журнал решений — append-only.
 - **Один экземпляр:** lock-файл `<PERSISTENT_DATA_DIR>/.taina-smm.lock`; второй процесс останавливается. Stale lock определяется по hostname/PID/возрасту.
 
