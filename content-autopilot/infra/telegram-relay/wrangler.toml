@@ -1,0 +1,19 @@
+name = "taina-telegram-relay"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Обезличенный приём событий с сайта; работает и на Netlify, и на Pages.
+SITE_ORIGIN = "*"
+
+# Секреты задаются командами:
+#   npx wrangler secret put BOT_TOKEN
+#   npx wrangler secret put STATS_KEY
+# В этот файл секреты не записывать.
+
+[[kv_namespaces]]
+binding = "ANALYTICS"
+id = "08a7c51558f140a0acf4ff915098a552"
+
+[triggers]
+crons = ["*/5 * * * *"]
