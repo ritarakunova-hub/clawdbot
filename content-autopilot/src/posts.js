@@ -1,7 +1,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const DATA_PATH = path.join(__dirname, '..', 'data', 'posts.json');
+const DATA_PATH = process.env.POSTS_FILE
+  ? path.resolve(process.env.POSTS_FILE)
+  : path.join(__dirname, '..', 'data', 'posts.json');
 
 function isValidDate(dateStr) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))) return false;

@@ -6,8 +6,13 @@ const { loadPending, savePending, clearPending } = require('./src/pending');
 const { isInternalRequestAuthorized, isTelegramWebhookAuthorized, isTelegramOwnerCallback } = require('./src/config');
 const { getPendingDecision } = require('./src/schedule');
 const { getReadiness } = require('./src/preflight');
-const { runDue, approvePost, cancelPost } = require('./src/autoposter/run');
+const { runDue, approvePost, cancelPost, recoverAutopost } = require('./src/autoposter/run');
 const { loadPlan } = require('./src/autoposter/plan');
+const { createAutopostCallbackHandler } = require('./src/autoposter/callbacks');
+const { updatePreviewAfterDecision } = require('./src/autoposter/publish');
+const { acquireInstanceLock } = require('./src/instance-lock');
+const { startTelegramPolling: startPollingLoop } = require('./src/telegram-polling');
+const { safeErrorText } = require('./src/http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { startApprovedAction } = require('./src/callback');
@@ -32,6 +37,7 @@ const CRON_SCHEDULE = process.env.CRON_SCHEDULE || '0 9 * * *';
 const TELEGRAM_WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET || '';
 const INTERNAL_API_SECRET = process.env.INTERNAL_API_SECRET || '';
 const TELEGRAM_APPROVER_ID = process.env.TELEGRAM_APPROVER_ID || '';
+const TELEGRAM_POLLING = process.env.TELEGRAM_POLLING === 'true';
 
 function autopostSettings() {
   return {
@@ -45,14 +51,31 @@ function autopostSettings() {
       token: process.env.TELEGRAM_BOT_TOKEN || '',
       chatId: process.env.TELEGRAM_CHANNEL_ID || '',
       ownerChat: process.env.TELEGRAM_CHAT_ID || '',
+      apiBase: process.env.TELEGRAM_API_BASE || '',
     },
     vk: {
       token: process.env.VK_TOKEN || '',
       userToken: process.env.VK_USER_TOKEN || '',
       groupId: process.env.VK_GROUP_ID || '',
+      apiBase: process.env.VK_API_BASE || '',
     },
   };
 }
+
+const autopostResolving = new Set();
+const autopostCallbackHandler = createAutopostCallbackHandler({
+  settings: autopostSettings(),
+  approverId: TELEGRAM_APPROVER_ID,
+  loadPlan,
+  approvePost: ({ postId, ...settings }) => approvePost({ ...settings, postId }),
+  cancelPost: ({ postId, ...settings }) => cancelPost({ ...settings, postId }),
+  updatePreview: updatePreviewAfterDecision,
+  answerCallbackQuery: telegram.answerCallbackQuery,
+  sendPlainMessage: telegram.sendPlainMessage,
+  isTelegramOwnerCallback,
+  resolving: autopostResolving,
+  logger: console,
+});
 
 function autopostAuthorized(req) {
   return Boolean(INTERNAL_API_SECRET) && isInternalRequestAuthorized(req.headers.authorization, INTERNAL_API_SECRET);
@@ -108,9 +131,15 @@ async function resolveApprove(pending) {
 
     if (current.telegramMessageId && current.telegramChatId) {
       try {
-        await telegram.removeDraftButtons(current.telegramChatId, current.telegramMessageId);
+        await telegram.editDraftStatus(
+          current.telegramChatId,
+          current.telegramMessageId,
+          { date: current.postId, title: current.title, rubric: current.rubric, text: current.text },
+          '✅ Согласовано. Текст передан в SMMplanner.',
+          { logger: console },
+        );
       } catch (err) {
-        console.error('[content-autopilot] Text is ready, but draft buttons could not be removed:', err.message);
+        console.error('[content-autopilot] Text is ready, but draft status could not be updated:', safeErrorText(err));
       }
     }
 
@@ -274,8 +303,8 @@ async function checkAndSchedule() {
 
 app.get('/health', (req, res) => res.status(200).json({
   ok: true,
-  workflow: 'smmplanner-handoff',
-  directPublishing: false,
+  workflow: autopostSettings().enabled ? 'direct-autoposter+smmplanner-handoff' : 'smmplanner-handoff',
+  directPublishing: autopostSettings().enabled,
 }));
 
 // Readiness is separate from liveness and never returns secret values.
@@ -317,7 +346,7 @@ app.post('/autopost/run', async (req, res) => {
   if (!autopostAuthorized(req)) return res.status(401).json({ ok: false });
   const settings = autopostSettings();
   try {
-    const report = await runDue({ ...settings, fetchImpl: fetch });
+    const report = await runDue({ ...settings, fetchImpl: fetch, notify: (text) => telegram.sendPlainMessage(text) });
     res.status(200).json({ ok: true, dryRun: settings.dryRun, requireApproval: settings.requireApproval, report });
   } catch (error) {
     res.status(400).json({ ok: false, error: error.message });
@@ -342,6 +371,11 @@ app.post('/telegram/webhook', (req, res) => {
   if (!TELEGRAM_WEBHOOK_SECRET) {
     return res.status(503).json({ ok: false, error: 'TELEGRAM_WEBHOOK_SECRET is not configured' });
   }
+  if (TELEGRAM_POLLING) {
+    // Polling и webhook для одного бота одновременно запрещены: иначе
+    // обновления могут обрабатываться дважды или потеряться.
+    return res.status(409).json({ ok: false, error: 'Telegram polling mode is enabled; webhook is disabled' });
+  }
   if (!isTelegramWebhookAuthorized(req.headers['x-telegram-bot-api-secret-token'], TELEGRAM_WEBHOOK_SECRET)) {
     return res.status(401).json({ ok: false });
   }
@@ -350,7 +384,7 @@ app.post('/telegram/webhook', (req, res) => {
   res.status(200).json({ ok: true });
   if (callback) {
     processCallback(callback).catch((error) => {
-      console.error('[content-autopilot] Callback failed:', error.message);
+      console.error('[content-autopilot] Callback failed:', safeErrorText(error));
     });
   }
 });
@@ -359,41 +393,11 @@ async function processCallback(callback) {
   // Автопостер: кнопки «Опубликовать» / «Отменить» под превью.
   const autopostData = String(callback.data || '');
   if (autopostData.startsWith('ap:')) {
-    const [, action, postId] = autopostData.split(':');
-    const settings = autopostSettings();
-    let post = null;
     try {
-      const plan = loadPlan(settings.planFile, settings.mediaDir);
-      post = plan.posts.find((item) => item.id === postId) || null;
-    } catch {
-      post = null;
-    }
-    const allowed = post && isTelegramOwnerCallback(
-      callback,
-      settings.telegram.ownerChat,
-      TELEGRAM_APPROVER_ID,
-      post.preview && post.preview.messageId,
-    );
-    if (!allowed) {
-      telegram.answerCallbackQuery(callback.id, 'Нет доступа или пост устарел').catch(() => {});
-      return;
-    }
-    try {
-      if (action === 'pub') {
-        const result = await approvePost({ ...settings, postId });
-        const note = result.status === 'published'
-          ? 'Опубликовано'
-          : 'Ошибка: ' + result.errors.join('; ').slice(0, 160);
-        await telegram.answerCallbackQuery(callback.id, note);
-      } else if (action === 'cancel') {
-        await cancelPost({ ...settings, postId });
-        await telegram.answerCallbackQuery(callback.id, 'Отменено');
-      } else {
-        await telegram.answerCallbackQuery(callback.id, 'Неизвестное действие');
-      }
+      await autopostCallbackHandler(callback);
     } catch (error) {
-      console.error('[content-autopilot] Autopost decision failed:', error.message);
-      telegram.answerCallbackQuery(callback.id, error.message.slice(0, 180)).catch(() => {});
+      console.error('[content-autopilot] Autopost callback failed:', safeErrorText(error));
+      telegram.answerCallbackQuery(callback.id, 'Не удалось обработать кнопку').catch(() => {});
     }
     return;
   }
@@ -449,7 +453,7 @@ if (process.env.ENABLE_CRON === 'true') {
   console.log('[content-autopilot] Cron disabled (ENABLE_CRON is not "true").');
 }
 
-(function inspectPendingOnStartup() {
+function inspectPendingOnStartup() {
   const current = loadPending();
   if (!current) return;
 
@@ -479,47 +483,77 @@ if (process.env.ENABLE_CRON === 'true') {
   }
 
   console.log('[content-autopilot] Draft ' + pending.postId + ' is waiting for manual approval');
-})();
+}
 
-app.listen(PORT, () => {
-  console.log('TAINA SMM handoff listening on port ' + PORT);
-  console.log('Schedule: "' + CRON_SCHEDULE + '" (' + TIMEZONE + '); publisher: SMMplanner (manual handoff)');
-  startAutopost();
-  startTelegramPolling();
-});
+async function recoverAutopostOnStartup() {
+  const settings = autopostSettings();
+  if (!settings.enabled) return;
+  try {
+    const { recovered } = await recoverAutopost({
+      planFile: settings.planFile,
+      mediaDir: settings.mediaDir,
+      logFile: settings.logFile,
+    });
+    if (recovered.length) {
+      console.error('[autopost] Восстановление: ' + recovered.length + ' публикация(й) прерваны и переведены в needs_review. Автоповтор отключён.');
+      await telegram.sendPlainMessage(
+        '⚠️ TAINA: публикация ' + recovered.map((item) => item.id).join(', ') +
+        ' была прервана при перезапуске. Проверьте Telegram/VK вручную; автоматического повтора не будет.'
+      ).catch(() => {});
+    }
+  } catch (error) {
+    const safe = safeErrorText(error);
+    console.error('[autopost] Ошибка восстановления плана:', safe);
+    await telegram.sendPlainMessage(
+      '⚠️ TAINA: не удалось прочитать план автопостинга при запуске (' + safe + '). Публикации остановлены до ручной проверки.'
+    ).catch(() => {});
+  }
+}
 
-function startTelegramPolling() {
-  if (process.env.TELEGRAM_POLLING !== 'true') return;
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  if (!token) {
-    console.error('[telegram] polling: TELEGRAM_BOT_TOKEN is not configured');
+async function main() {
+  const dataDir = process.env.PERSISTENT_DATA_DIR || path.dirname(process.env.PENDING_FILE || '/data/pending.json');
+  let lock;
+  try {
+    lock = acquireInstanceLock(dataDir, { logger: console });
+  } catch (error) {
+    console.error('[content-autopilot] Не удалось занять single-instance lock:', safeErrorText(error));
+    process.exitCode = 1;
     return;
   }
-  let offset = 0;
-  let busy = false;
-  console.log('[telegram] polling mode enabled (no inbound webhook required)');
-  fetch('https://api.telegram.org/bot' + token + '/deleteWebhook', { method: 'POST' }).catch(() => {});
-  setInterval(async () => {
-    if (busy) return;
-    busy = true;
-    try {
-      const updatesUrl =
-        'https://api.telegram.org/bot' + token +
-        '/getUpdates?timeout=20&allowed_updates=' + encodeURIComponent(JSON.stringify(['callback_query'])) +
-        (offset ? '&offset=' + offset : '');
-      const data = await (await fetch(updatesUrl)).json();
-      if (!data.ok) throw new Error(data.description || 'getUpdates failed');
-      for (const update of data.result || []) {
-        offset = update.update_id + 1;
-        if (update.callback_query) await processCallback(update.callback_query);
-      }
-    } catch (error) {
-      console.error('[telegram] poll failed:', error.message);
-    } finally {
-      busy = false;
+  const release = () => {
+    if (lock) {
+      lock.release();
+      lock = null;
     }
-  }, 1000);
+  };
+  process.on('SIGTERM', () => { release(); process.exit(0); });
+  process.on('SIGINT', () => { release(); process.exit(0); });
+
+  try {
+    inspectPendingOnStartup();
+  } catch (error) {
+    console.error('[content-autopilot] Ошибка чтения pending-состояния при запуске:', safeErrorText(error));
+  }
+
+  await recoverAutopostOnStartup();
+
+  app.listen(PORT, () => {
+    console.log('TAINA SMM handoff listening on port ' + PORT);
+    console.log('Schedule: "' + CRON_SCHEDULE + '" (' + TIMEZONE + '); publisher: SMMplanner (manual handoff)');
+    console.log('Telegram update mode: ' + (TELEGRAM_POLLING ? 'polling' : 'webhook'));
+    startAutopost();
+    if (TELEGRAM_POLLING) {
+      startPollingLoop({ onCallback: processCallback, logger: console }).then((result) => {
+        if (!result.started) console.error('[telegram] polling not started:', result.reason);
+      }).catch((error) => console.error('[telegram] polling failed to start:', safeErrorText(error)));
+    }
+  });
 }
+
+main().catch((error) => {
+  console.error('[content-autopilot] Fatal startup error:', safeErrorText(error));
+  process.exitCode = 1;
+});
 
 function startAutopost() {
   const settings = autopostSettings();
@@ -527,17 +561,18 @@ function startAutopost() {
     console.log('[autopost] disabled (ENABLE_AUTOPOST is not "true")');
     return;
   }
-  const interval = Number(process.env.AUTOPOST_INTERVAL_MS || 60000);
+  const configured = Number(process.env.AUTOPOST_INTERVAL_MS || 60000);
+  const interval = Number.isFinite(configured) && configured >= 5000 ? configured : 60000;
   let busy = false;
   console.log('[autopost] started; dryRun=' + settings.dryRun + '; interval=' + interval + 'ms');
   setInterval(async () => {
     if (busy) return;
     busy = true;
     try {
-      const report = await runDue({ ...settings, fetchImpl: fetch });
+      const report = await runDue({ ...settings, fetchImpl: fetch, notify: (text) => telegram.sendPlainMessage(text) });
       if (report.due > 0) console.log('[autopost] due=' + report.due + ' published=' + report.published + ' failed=' + report.failed + ' skipped=' + report.skipped);
     } catch (error) {
-      console.error('[autopost] run failed:', error.message);
+      console.error('[autopost] run failed:', safeErrorText(error));
     } finally {
       busy = false;
     }
