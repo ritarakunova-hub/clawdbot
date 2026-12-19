@@ -15,7 +15,7 @@
 | Состояние | `PENDING_FILE` | `AUTOPOST_PLAN_FILE` + `AUTOPOST_LOG` |
 | Код | `index.js`, `src/telegram.js`, `src/pending.js`, `src/operation-state.js` | `src/autoposter/*`, `index.js` |
 
-**Фактический рабочий режим репозитория — Mode A (handoff).** Он выбран по умолчанию, описан в `DEPLOYMENT.md`, прошёл PR #10 и не требует токенов каналов. **Mode B не включён** и остаётся внутренним инструментом студии. Отдельный Cloudflare-контур владельца (вне default-ветки этого репозитория) публикует только Telegram и сейчас стоит на паузе; VK там размещается вручную через SMMplanner. В этом сервисе режимы не объединяются: handoff никогда не публикует, autoposter не подменяет handoff.
+**Фактический рабочий режим сервиса — Mode A (handoff).** Он выбран по умолчанию, описан в `DEPLOYMENT.md`, прошёл PR #10 и не требует токенов каналов. **Mode B не включён** и остаётся внутренним инструментом студии. Дополнительно в репозитории лежит фактический текущий Cloudflare-контур (`infra/telegram-relay/`): бот 24/7, приём лидов/фото, Telegram-автопубликация (на паузе), аналитика сайта и relay. Он публикует только Telegram; VK там размещается вручную через SMMplanner. В этом сервисе режимы не объединяются: handoff никогда не публикует, autoposter не подменяет handoff.
 
 ## Честный статус (19.12.2026)
 
@@ -171,6 +171,7 @@ npm run network-check
 - [SMM_CASE_STUDY.md](../SMM_CASE_STUDY.md) — кейс для портфолио.
 - [.env.example](.env.example) — все переменные и предупреждения.
 - `docker-compose.example.yml`, `Caddyfile.example` — шаблоны для хоста.
+- `infra/telegram-relay/` — Cloudflare Worker: relay, webhook-бот, Telegram-автопостинг (пауза), аналитика; см. `infra/telegram-relay/README.md`.
 - `scripts/network-check.js`, `scripts/resolve-autopost.js`, `scripts/resolve-pending.js`, `scripts/backup-data.sh`, `scripts/restore-data.sh`.
 
 ## Ограничения и что осталось владельцу
