@@ -44,7 +44,7 @@ Default-ветка: `claude/greeting-fhvuma`. PR #10 (handoff safety) влит; 
 
 **Фактический режим сервиса — Mode A (SMMplanner handoff).** Он остаётся default, не требует токенов каналов и соответствует ограничениям владельца. **Mode B (autoposter)** остаётся opt-in внутренним инструментом, по умолчанию выключен и dry-run. Режимы не объединяются.
 
-Отдельный текущий контур владельца (Cloudflare Worker, вне default-ветки этого репозитория) публикует только Telegram и стоит на паузе; VK — вручную через SMMplanner. В этом сервисе handoff никогда не публикует, а autoposter не подменяет handoff.
+Фактический текущий контур владельца — Cloudflare Worker (relay, webhook-бот 24/7, приём лидов/фото, Telegram-автопостинг, аналитика, расписание) — сохранён в репозитории в `content-autopilot/infra/telegram-relay` (PR #35, merged 3d566e8). Он публикует только Telegram и стоит на паузе; VK — вручную через SMMplanner. В этом сервисе handoff никогда не публикует, а autoposter не подменяет handoff.
 
 ## 4. Архитектура
 
@@ -135,9 +135,10 @@ Telegram (личный чат владельца)
 - `node test/autoposter.js` — 11 проверок: план, due, dry-run, VK mediaSkipped, подтверждение/отмена, длинные подписи.
 - `node test/reliability.js` — 11 проверок: TZ/id/медиа, атомарная запись, сетевые ошибки/токены, фото/альбом, VK-фото, параллельный approve, recovery, single-instance lock, CLI, частичная ошибка.
 - `node test/e2e.js` — 10 HTTP-level сценариев с локальными фейковыми Telegram/VK: handoff + отмена, **3 последовательных цикла** автопоста (preview → approve → Telegram+VK → no duplicate → restart), отмена, частичная ошибка, падение+рестарт, polling, отказ polling при активном webhook.
+- Флейк Windows `rename` (EPERM при чтении файла) воспроизведён и исправлен: `src/atomic-write.js` (temp+fsync+rename с bounded-повтором), сохранение вынесено из канала; после фикса — 6 запусков E2E подряд без ошибок.
 - `npm audit --audit-level=moderate` — 0 уязвимостей.
 - `node --check` — все JS-файлы.
-- CI: `.github/workflows/content-autopilot.yml` — unit/smoke/E2E, audit, syntax, Docker build и smoke контейнера (GitHub Actions). PR #34: [run 50502691677](https://github.com/ritarakunova-hub/clawdbot/actions/runs/50502691677) — success (включая compose config, Docker build и smoke контейнера). Локальный Docker в среде агента отсутствует; Docker-проверка выполнена в CI.
+- CI: `.github/workflows/content-autopilot.yml` — unit/smoke/E2E, audit, syntax (включая `infra/telegram-relay`), compose config, Docker build и smoke контейнера. PR #34: [run 50502808725](https://github.com/ritarakunova-hub/clawdbot/actions/runs/50502808725) — success; default после #34: run 50502915634 — success; PR #35: run 50504365320 — success; default после #35: run 50504475165 — success. Локальный Docker в среде агента отсутствует; Docker-проверка выполнена в CI.
 
 **Честные ограничения тестирования:**
 
@@ -151,13 +152,13 @@ Telegram (личный чат владельца)
 - **PR #10** (handoff fail-closed, strict approvals) — проверен, влит в default; его поведение сохранено и покрыто тестами.
 - **PR #15** (persistent storage readiness) — проверен: изменение `PERSISTENT_DATA_DIR` в required settings + регрессионный тест; CI PR #15 проходил 02.12; в default изменение не попало (PR был draft поверх уже влитой ветки PR #10). Изменение включено в итоговый PR #34 и покрыто тестами; PR #15 [закрыт как superseded](https://github.com/ritarakunova-hub/clawdbot/pull/15) с объяснением (комментарий от 19.12.2026).
 - **PR #27–32** (autoposter, частичный успех, VK-фото, approval, polling) — проверены; поведение сохранено, исправлены найденные дыры.
-- **Итоговый PR:** [#34](https://github.com/ritarakunova-hub/clawdbot/pull/34); коммиты включают код, тесты, CI, Docker Compose, документацию и этот кейс.
+- **Итоговые PR:** [#34](https://github.com/ritarakunova-hub/clawdbot/pull/34) (код/тесты/CI/Docker Compose/документация/кейс) и [#35](https://github.com/ritarakunova-hub/clawdbot/pull/35) (фактический Cloudflare-контур: relay/бот/автопостинг/аналитика/расписание; README; syntax-check Worker в CI).
 
 ## 11. Результаты и что осталось
 
 **Сделано:** аудит, выбран и задокументирован фактический режим, исправлены callback/идемпотентность/двойная публикация, обновление сообщения, таймауты и безопасные ошибки, хранение и recovery, readiness и PR #15, VK-фото/частичные ошибки, polling/webhook conflict, single-instance lock, Docker Compose/Caddy/backup, тесты и HTTP E2E, CI, документация и кейс.
 
-**Не подтверждено в production:** реальные Telegram/VK, работа на сервере, Docker-сборка локально (проверяется в CI), фактические публикации. Реальных публикаций в рамках работы не было.
+**Не подтверждено в production:** реальные Telegram/VK, работа на сервере, Docker-сборка локально (проверяется в CI), фактические публикации, автотесты Worker. Реальных публикаций через новый автопостинг не было; автопостинг на паузе; VK — вручную.
 
 **Нужно от владельца:** отдельный бот и env на сервере; SSH/HTTPS/volume; `network-check` на сервере; согласование webhook; решение по Mode B и VK-токенам; реальный пилот с разрешения; backup/cron; проверка восстановления. Подробно — `DEPLOYMENT.md`, раздел 10.
 
