@@ -105,7 +105,7 @@ async function main() {
     console.log('All application smoke checks passed.');
   } finally {
     await stopChild(child);
-    for (const file of [pendingFile, pendingFile + '.tmp']) {
+    for (const file of [pendingFile, pendingFile + '.tmp', path.join(path.dirname(pendingFile), '.taina-smm.lock')]) {
       try { fs.unlinkSync(file); } catch (err) {
         if (err.code !== 'ENOENT') throw err;
       }

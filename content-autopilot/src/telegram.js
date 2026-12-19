@@ -3,6 +3,13 @@
  * This service never publishes directly to VK or Telegram channels.
  */
 
+const {
+  fetchWithTimeout,
+  readJson,
+  redactSecrets,
+  safeErrorText,
+} = require('./http');
+
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -63,33 +70,57 @@ function draftKeyboard(postId) {
 
 const TELEGRAM_API_TIMEOUT_MS = 15000;
 
-async function apiCall(method, payload) {
+function telegramApiBase() {
+  return String(process.env.TELEGRAM_API_BASE || 'https://api.telegram.org').replace(/\/+$/, '');
+}
+
+function splitMessage(text, limit = 3900) {
+  const value = String(text || '');
+  if (value.length <= limit) return [value];
+  const chunks = [];
+  let rest = value;
+  while (rest.length > limit) {
+    let cut = rest.lastIndexOf('\n', limit);
+    if (cut < Math.floor(limit * 0.5)) cut = rest.lastIndexOf(' ', limit);
+    if (cut < Math.floor(limit * 0.5)) cut = limit;
+    chunks.push(rest.slice(0, cut).replace(/\s+$/, ''));
+    rest = rest.slice(cut).replace(/^\s+/, '');
+  }
+  if (rest) chunks.push(rest);
+  return chunks;
+}
+
+async function apiCall(method, payload, { fetchImpl = globalThis.fetch } = {}) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) throw new Error('TELEGRAM_BOT_TOKEN is not configured');
 
-  const url = 'https://api.telegram.org/bot' + token + '/' + method;
+  const url = telegramApiBase() + '/bot' + token + '/' + method;
   let response;
   try {
-    response = await fetch(url, {
+    response = await fetchWithTimeout(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(TELEGRAM_API_TIMEOUT_MS),
+    }, {
+      timeoutMs: TELEGRAM_API_TIMEOUT_MS,
+      label: 'Telegram API (' + method + ')',
+      fetchImpl,
     });
   } catch (err) {
     // Do not include the request URL or raw fetch error: Telegram URLs contain the bot token.
-    const timedOut = err && (err.name === 'TimeoutError' || err.name === 'AbortError');
+    const timedOut = Boolean(err && (err.code === 'HTTP_TIMEOUT' || err.name === 'TimeoutError' || err.name === 'AbortError'));
+    const causeName = err && (err.causeName || err.name) ? (err.causeName || err.name) : 'network error';
     const reason = timedOut
       ? 'timed out after ' + TELEGRAM_API_TIMEOUT_MS + 'ms'
-      : 'request failed (' + (err && err.name ? err.name : 'network error') + ')';
+      : 'request failed (' + causeName + ')';
     const safeError = new Error('Telegram API (' + method + ') ' + reason + '; external outcome may be unknown');
     safeError.code = timedOut ? 'TELEGRAM_TIMEOUT' : 'TELEGRAM_REQUEST_FAILED';
     throw safeError;
   }
 
-  const body = await response.json().catch(() => null);
+  const body = await readJson(response, 'Telegram API (' + method + ')').catch(() => null);
   if (!response.ok || !body || body.ok !== true) {
-    const description = body && body.description ? body.description : 'unknown error';
+    const description = body && body.description ? redactSecrets(body.description) : 'unknown error';
     throw new Error('Telegram API (' + method + ') returned ' + response.status + ': ' + description);
   }
   return body;
@@ -98,7 +129,12 @@ async function apiCall(method, payload) {
 async function sendPlainMessage(text) {
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!chatId) throw new Error('TELEGRAM_CHAT_ID is not configured');
-  return apiCall('sendMessage', { chat_id: chatId, text });
+  const chunks = splitMessage(text);
+  let response = null;
+  for (const chunk of chunks) {
+    response = await apiCall('sendMessage', { chat_id: chatId, text: chunk });
+  }
+  return response;
 }
 
 async function sendDraftPreview(post) {
@@ -126,15 +162,23 @@ async function sendSmmplannerReadyMessage(post) {
     post.text,
   ].join('\n');
 
-  return apiCall('sendMessage', {
-    chat_id: chatId,
-    text,
-    reply_markup: {
-      inline_keyboard: [[
-        { text: 'Открыть SMMplanner', url: 'https://smmplanner.com/' },
-      ]],
-    },
-  });
+  const chunks = splitMessage(text);
+  let response = null;
+  for (let index = 0; index < chunks.length; index += 1) {
+    const last = index === chunks.length - 1;
+    response = await apiCall('sendMessage', {
+      chat_id: chatId,
+      text: chunks[index],
+      ...(last ? {
+        reply_markup: {
+          inline_keyboard: [[
+            { text: 'Открыть SMMplanner', url: 'https://smmplanner.com/' },
+          ]],
+        },
+      } : {}),
+    });
+  }
+  return response;
 }
 
 async function sendTopicReminder(post) {
@@ -155,6 +199,30 @@ async function removeDraftButtons(chatId, messageId) {
   });
 }
 
+async function editMessageText(chatId, messageId, text, { parseMode } = {}) {
+  return apiCall('editMessageText', {
+    chat_id: chatId,
+    message_id: messageId,
+    text,
+    ...(parseMode ? { parse_mode: parseMode } : {}),
+    reply_markup: { inline_keyboard: [] },
+  });
+}
+
+/**
+ * Обновляет исходное сообщение-черновик: убирает кнопки и показывает статус.
+ * Если Telegram не даёт отредактировать текст, хотя бы снимает кнопки.
+ */
+async function editDraftStatus(chatId, messageId, post, statusLine, { logger = console } = {}) {
+  const text = formatDraftPreview(post) + '\n\n' + statusLine;
+  try {
+    return await editMessageText(chatId, messageId, text, { parseMode: 'HTML' });
+  } catch (error) {
+    logger.error('[content-autopilot] Could not edit the draft status message:', safeErrorText(error));
+    return removeDraftButtons(chatId, messageId);
+  }
+}
+
 async function markDraftDecided(chatId, messageId, statusLine) {
   await removeDraftButtons(chatId, messageId);
   return apiCall('sendMessage', { chat_id: chatId, text: statusLine });
@@ -169,6 +237,8 @@ async function answerCallbackQuery(callbackQueryId, text) {
 }
 
 module.exports = {
+  telegramApiBase,
+  splitMessage,
   escapeHtml,
   formatDraftPreview,
   formatTopicReminder,
@@ -179,6 +249,8 @@ module.exports = {
   sendSmmplannerReadyMessage,
   sendTopicReminder,
   removeDraftButtons,
+  editMessageText,
+  editDraftStatus,
   markDraftDecided,
   answerCallbackQuery,
   TELEGRAM_API_TIMEOUT_MS,

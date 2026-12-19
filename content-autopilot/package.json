@@ -6,7 +6,11 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "test": "node test/run.js && node test/smoke.js && node test/autoposter.js"
+    "test": "node test/run.js && node test/smoke.js && node test/autoposter.js && node test/reliability.js && node test/e2e.js",
+    "test:unit": "node test/run.js && node test/autoposter.js && node test/reliability.js",
+    "test:smoke": "node test/smoke.js",
+    "test:e2e": "node test/e2e.js",
+    "network-check": "node scripts/network-check.js"
   },
   "dependencies": {
     "express": "^4.19.2",
