@@ -105,6 +105,7 @@ const jsonLd = [
     {
       ymId && (
         <script is:inline define:vars={{ ymId }}>
+          /* eslint-disable no-var, prefer-rest-params, @typescript-eslint/no-unused-expressions */
           (function (m, e, t, r, i, k, a) {
             m[i] =
               m[i] ||
@@ -143,6 +144,7 @@ const jsonLd = [
     {
       trackUrl && (
         <script is:inline define:vars={{ trackUrl }}>
+          /* eslint-disable no-var, @typescript-eslint/no-unused-vars */
           (function () {
             if (navigator.doNotTrack === '1') return;
             var host = location.hostname;

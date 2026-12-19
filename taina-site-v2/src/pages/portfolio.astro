@@ -8,21 +8,21 @@ const cases = [
   {
     n: '01',
     title: 'TAINA Website',
-    status: 'Проверено в CI',
+    status: 'Проверено локально',
     task: 'Собрать сайт студии, который честно объясняет первый шаг и не обещает лишнего.',
     problem:
       'Прежние версии описывали подход, а не результат; часть текстов устарела и противоречила коду.',
     architecture:
       'Статический сайт на Astro: контент отдельно от вёрстки, 3D-сцена с fallback, доступность и reduced-motion как обязательные уровни.',
-    tech: ['Astro', 'TypeScript', 'Three.js', 'CSS-токены', 'Playwright', 'Netlify', 'GitHub Actions'],
+    tech: ['Astro', 'TypeScript', 'Three.js', 'CSS-токены', 'Playwright', 'Cloudflare Pages', 'GitHub Actions'],
     done: [
       'Графический первый экран с ромбом и статичным fallback',
       'Демо-сценарии, калькулятор времени, отсев',
       'Коммерческий текст: оффер 5 000 ₽, FAQ, отсев, сравнение, чек-лист',
       'Документация синхронизирована с кодом',
     ],
-    verified: 'build, check, lint, контраст 7/7 AA; 29 Playwright — в CI; два preview собраны',
-    missing: 'Форма заявки и оплата не подключены; поиск закрыт noindex до появления домена',
+    verified: 'build, check, lint, контраст 7/7 AA; 33 Playwright локально (DPR-тест иногда флейкает); live на Cloudflare Pages; axe: 3 замечания по ссылкам исправлены',
+    missing: 'Форма заявки и оплата не подключены; нет домена, юр. страниц и canonical/sitemap; поиск закрыт noindex; live-синхронизация — после деплоя',
   },
   {
     n: '02',
