@@ -24,11 +24,18 @@
 - CSS без фреймворков, дизайн-токены в CSS-переменных.
 - Шрифты self-host через `@fontsource` (Cormorant Garamond как замена «Taina Serif», Inter; подмножества cyrillic и latin).
 - Формы: не подключены (сознательное решение: нет сбора персональных данных
-  и нет юридически проверенной политики). Хостинг: Netlify. Контактный
+  и нет юридически проверенной политики). Хостинг: **Cloudflare Pages**
+  (`https://taina-site.pages.dev`, ветка `main`); старый Netlify-адрес —
+  только резерв. Контактный
   сценарий — Telegram `https://t.me/RitaRakunova` или VK-сообщество
   `https://vk.ru/tainastudio`.
 - Аналитика: Яндекс.Метрика подключается только при `PUBLIC_YM_ID`
   (см. `.env.example`); без номера счётчика скрипт не загружается.
+  Обезличенный счётчик — Cloudflare Worker
+  `https://taina-telegram-relay.ritarakunova-1dc.workers.dev/track`
+  (события: page_view, telegram_click, vk_click, checklist_open, sample_open,
+  process_map_open, portfolio_open, founder_open, calculator_open,
+  goal_guide_open, guide_download; без cookies и PII).
 - Тесты: Playwright (скриншоты, поведение), axe-core (доступность), Lighthouse CI (бюджеты).
 
 Команды: `npm run dev`, `build`, `preview`, `check` (astro check + tsc), `lint`, `test`, `lighthouse`.
@@ -82,6 +89,9 @@ LCP ≤ 2,5 с, INP ≤ 200 мс, CLS 0. Стартовый JS ≤ 250 КБ gzip
 - Отзыв клиники в коде скрыт (`reviewApproved: false`, `testimonial: null`).
   Публикация — только после отдельного разрешения владельца.
 - Демо: локальные mock-сценарии, живой модели и корпоративной базы нет.
+- Подарок «Год без хаоса»: бесплатный PDF-практикум на 10 страниц и быстрый
+  старт на 1 страницу; страница `/goal-guide`, файлы в
+  `public/downloads/`. Публикация поста — 31.12.2026, 12:00 МСК.
 - Контакты: Telegram `https://t.me/RitaRakunova` и VK-сообщество
   `https://vk.ru/tainastudio`. Формы и почта на сайте не подключены;
   персональные данные не собираются.
