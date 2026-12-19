@@ -65,13 +65,15 @@ async function main() {
 
   // 2. Readiness requires only Telegram owner-bot credentials and persistent state.
   {
+    const persistentDir = path.join(os.tmpdir(), 'taina-ready-test-' + process.pid);
     const env = {
       TELEGRAM_BOT_TOKEN: 'fake-telegram-token',
       TELEGRAM_CHAT_ID: '123456789',
       TELEGRAM_APPROVER_ID: '987654321',
       TELEGRAM_WEBHOOK_SECRET: 'fake-webhook-secret',
       INTERNAL_API_SECRET: 'fake-internal-secret',
-      PENDING_FILE: path.join(os.tmpdir(), 'taina-ready-test-' + process.pid, 'pending.json'),
+      PERSISTENT_DATA_DIR: persistentDir,
+      PENDING_FILE: path.join(persistentDir, 'pending.json'),
     };
     const ready = getReadiness(env);
     assert.equal(ready.ready, true);
@@ -79,6 +81,9 @@ async function main() {
     assert.deepEqual(ready.missing, []);
     assert.equal(ready.publisher, 'SMMplanner');
     assert.equal(ready.directPublishing, false);
+    assert.equal(ready.telegramMode, 'webhook');
+    assert.equal(ready.singleInstanceRequired, true);
+    assert.equal(ready.autopost.enabled, false);
     assert.ok(!JSON.stringify(ready).includes('fake-telegram-token'));
 
     const matchingPersistentPath = getReadiness({
@@ -93,6 +98,19 @@ async function main() {
     assert.ok(invalid.missing.includes('TELEGRAM_BOT_TOKEN'));
     assert.ok(invalid.missing.includes('PENDING_FILE'));
     assert.ok(invalid.missing.includes('TELEGRAM_APPROVER_ID'));
+
+    const missingPersistentDirectory = getReadiness({ ...env, PERSISTENT_DATA_DIR: '' });
+    assert.equal(missingPersistentDirectory.ready, false);
+    assert.ok(missingPersistentDirectory.missing.includes('PERSISTENT_DATA_DIR'));
+    assert.equal(missingPersistentDirectory.persistentStorageDirectoryConfigured, false);
+
+    // Polling-режиму не нужен webhook secret, но он нужен webhook-режиму.
+    const pollingReady = getReadiness({ ...env, TELEGRAM_WEBHOOK_SECRET: '', TELEGRAM_POLLING: 'true' });
+    assert.equal(pollingReady.ready, true);
+    assert.equal(pollingReady.telegramMode, 'polling');
+    const webhookMissingSecret = getReadiness({ ...env, TELEGRAM_WEBHOOK_SECRET: '' });
+    assert.equal(webhookMissingSecret.ready, false);
+    assert.ok(webhookMissingSecret.missing.includes('TELEGRAM_WEBHOOK_SECRET'));
 
     const invalidApprover = getReadiness({ ...env, TELEGRAM_APPROVER_ID: 'not-a-number' });
     assert.equal(invalidApprover.ready, false);
@@ -110,6 +128,34 @@ async function main() {
     const groupChatId = getReadiness({ ...env, TELEGRAM_CHAT_ID: '-1001234567890' });
     assert.equal(groupChatId.ready, false);
     assert.ok(groupChatId.invalid.includes('TELEGRAM_CHAT_ID'));
+
+    // Autopost storage: план/лог/медиа обязаны быть на persistent volume.
+    const autopostEnv = {
+      ...env,
+      ENABLE_AUTOPOST: 'true',
+      AUTOPOST_PLAN_FILE: path.join(persistentDir, 'content-plan.json'),
+      AUTOPOST_LOG: path.join(persistentDir, 'autopost-log.jsonl'),
+      AUTOPOST_MEDIA_DIR: path.join(persistentDir, 'media'),
+      AUTOPOST_DRY_RUN: 'true',
+    };
+    fs.mkdirSync(path.join(persistentDir, 'media'), { recursive: true });
+    fs.writeFileSync(path.join(persistentDir, 'content-plan.json'), JSON.stringify({ posts: [] }));
+    const autopostReady = getReadiness(autopostEnv);
+    assert.equal(autopostReady.ready, true);
+    assert.equal(autopostReady.autopost.enabled, true);
+    assert.equal(autopostReady.autopost.planOk, true);
+    const autopostOutside = getReadiness({
+      ...autopostEnv,
+      AUTOPOST_LOG: path.join(os.tmpdir(), 'taina-outside-log-' + process.pid + '.jsonl'),
+    });
+    assert.equal(autopostOutside.ready, false);
+    assert.ok(autopostOutside.invalid.includes('AUTOPOST_LOG'));
+    const autopostMissingPlan = getReadiness({
+      ...autopostEnv,
+      AUTOPOST_PLAN_FILE: path.join(persistentDir, 'missing-plan.json'),
+    });
+    assert.equal(autopostMissingPlan.ready, false);
+    assert.ok(autopostMissingPlan.invalid.includes('AUTOPOST_PLAN_FILE'));
     console.log('OK: readiness validates only the handoff service configuration and writable storage');
   }
 
@@ -485,6 +531,32 @@ async function main() {
     assert.equal(fs.readFileSync(logFile, 'utf8').trim().split('\n').length, 1, 'no duplicate decision entries');
     fs.rmSync(dir, { recursive: true, force: true });
     console.log('OK: resolve CLI requires note and does not duplicate decisions');
+  }
+
+  // 18. Длинный handoff-текст делится на сообщения без потери символов.
+  {
+    const originalFetch = global.fetch;
+    const payloads = [];
+    try {
+      global.fetch = async (url, options) => {
+        payloads.push(JSON.parse(options.body));
+        return { ok: true, json: async () => ({ ok: true, result: { message_id: 500 + payloads.length } }) };
+      };
+      const longText = ('Длинный текст поста. ' + 'а'.repeat(100) + '\n').repeat(60);
+      const result = await sendSmmplannerReadyMessage({ postId: '2026-12-22', title: 'Длинный', text: longText });
+      assert.ok(payloads.length >= 2, 'длинный текст должен уйти несколькими сообщениями');
+      assert.ok(payloads.every((payload) => payload.text.length <= 4096));
+      assert.equal(result.result.message_id, 500 + payloads.length);
+      assert.ok(payloads[payloads.length - 1].reply_markup, 'кнопка SMMplanner только в последнем сообщении');
+      assert.ok(payloads.slice(0, -1).every((payload) => !payload.reply_markup));
+      const joined = payloads.map((payload) => payload.text).join('\n');
+      assert.ok(joined.includes('ТЕКСТ СОГЛАСОВАН'));
+      assert.ok(joined.includes('а'.repeat(100)));
+      assert.ok(!joined.includes('test-bot-token'));
+      console.log('OK: длинный handoff-текст делится на сообщения, кнопка — в последнем');
+    } finally {
+      global.fetch = originalFetch;
+    }
   }
 
   clearPending();

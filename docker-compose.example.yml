@@ -1,0 +1,42 @@
+# TAINA content-autopilot — пример Docker Compose (НЕ production-значения).
+# Секреты — в content-autopilot/.env (не коммитить). Один экземпляр:
+# JSON-состояние не имеет распределённой блокировки.
+# HTTPS — через Caddy перед сервисом (см. Caddyfile.example).
+services:
+  smm:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: taina-content-autopilot:latest
+    restart: unless-stopped
+    env_file:
+      - ./content-autopilot/.env
+    environment:
+      PERSISTENT_DATA_DIR: /data
+      PENDING_FILE: /data/pending.json
+      AUTOPOST_PLAN_FILE: /data/content-plan.json
+      AUTOPOST_MEDIA_DIR: /data/media
+      AUTOPOST_LOG: /data/autopost-log.jsonl
+      ENABLE_CRON: "false"
+      ENABLE_AUTOPOST: "false"
+      AUTOPOST_DRY_RUN: "true"
+      AUTOPOST_REQUIRE_APPROVAL: "true"
+      TELEGRAM_POLLING: "false"
+    volumes:
+      - smm-data:/data
+    ports:
+      - "127.0.0.1:3000:3000"
+    expose:
+      - "3000"
+    stop_grace_period: 20s
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    deploy:
+      replicas: 1
+
+volumes:
+  smm-data:

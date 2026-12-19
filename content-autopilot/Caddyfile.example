@@ -1,0 +1,8 @@
+# Пример Caddy перед content-autopilot. Домен и DNS заменить.
+# TLS выпускается автоматически; нужны открытые 80/443 и A-запись.
+# Webhook Telegram: https://smm.taina.example/telegram/webhook
+# (регистрировать только после /health и /ready и отдельного согласования).
+smm.taina.example {
+	encode gzip
+	reverse_proxy smm:3000
+}

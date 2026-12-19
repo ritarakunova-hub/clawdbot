@@ -1,154 +1,146 @@
-# TAINA Content Review → SMMplanner — deployment
+# TAINA Content Autopilot — deployment
 
-This service prepares and approves TAINA posts, then hands approved copy to the
-owner in Telegram. SMMplanner is responsible for scheduling and publishing to
-Telegram and VK.
+Статус на 19.12.2026: **код и тесты готовы; production-развёртывание не подтверждено.** Ниже — безопасная последовательность для существующего Docker-хоста TAINA. Amvera не используется.
 
-## Hosting: any Docker host with a persistent volume
+## 0. Фактический режим и границы
 
-Amvera is **no longer used** by TAINA. The repository still contains a root
-`amvera.yml` for historical reasons; ignore it. The supported deployment is a
-Docker host with a persistent disk, following the TAINA infrastructure runbook
-(`infra/README.md` in the TAINA workspace) — one server running several
-containers behind Caddy.
+- **Mode A — SMMplanner handoff** — фактический режим сервиса по умолчанию: черновик → согласование владельца в личном Telegram → copy-ready текст → ручное размещение в SMMplanner. Токены каналов не требуются; сервис ничего не публикует.
+- **Mode B — direct autoposter** — opt-in внутренний инструмент: после явного «Опубликовать» публикует в Telegram-канал и/или VK. По умолчанию выключен и dry-run. Не включать, пока handoff-режим не проверен и владелец не дал отдельное согласие.
+- Режимы не объединяются. `ENABLE_CRON` управляет только handoff; `ENABLE_AUTOPOST` — только autoposter.
+- В текущем рабочем контуре владельца Telegram-автопостинг идёт через отдельный Cloudflare Worker (вне default-ветки этого репозитория) и стоит на паузе; VK — вручную через SMMplanner. Этот сервис в production сейчас не запущен.
 
-Requirements for the host:
+## 1. Что нужно на хосте
 
-- Docker and Docker Compose.
-- A persistent volume mounted at `/data`.
-- Exactly **one** running instance: the JSON pending-state file has no
-  distributed lock.
-- HTTPS in front (Caddy handles certificates).
+- Docker + Docker Compose.
+- Постоянный volume `/data` (не tmpfs, не каталог внутри контейнера).
+- Ровно **один** экземпляр сервиса на каталог данных: JSON-состояние не имеет распределённой блокировки. Дополнительно при старте берётся lock-файл `/data/.taina-smm.lock`; второй процесс с тем же volume завершится с ошибкой.
+- HTTPS перед сервисом (Caddy). Наружу открывать только HTTPS; порт приложения — на `127.0.0.1`.
+- Отдельный Telegram-бот для Content Autopilot. **Не использовать токен `@taina_sales_bot` или другого бота, у которого уже есть webhook**: у бота может быть один активный способ получения обновлений; это приведёт к конфликту webhook и потере/дублированию callback.
+- Исходящий HTTPS до `api.telegram.org` (для handoff и Telegram-публикаций) и `api.vk.com` (для VK). Проверять из среды запуска: `npm run network-check` на сервере/в контейнере. VPN на компьютере владельца не исправляет сеть сервера.
 
-The root `Dockerfile` builds only this service and ignores the other
-repositories' projects; the root `.dockerignore` keeps secrets, tests and
-pending state out of the build context.
+## 2. Секреты и окружение
 
-## Required secrets and settings
+Скопировать `content-autopilot/.env.example` в `content-autopilot/.env` на сервере (права 600, не коммитить).
 
-Set these in the host's secret/environment settings. Never commit real values.
+Обязательные для handoff (Mode A):
 
-| Variable | Required | Notes |
-|---|---:|---|
-| TELEGRAM_BOT_TOKEN | Yes | Dedicated bot for Content Autopilot; do not reuse the Sales Engine bot token because each bot has one active webhook URL |
-| TELEGRAM_CHAT_ID | Yes | Owner's private one-to-one Telegram chat ID |
-| TELEGRAM_APPROVER_ID | Yes | Numeric Telegram user ID allowed to approve drafts |
-| TELEGRAM_WEBHOOK_SECRET | Yes | Random secret; Telegram sends it in the webhook header |
-| INTERNAL_API_SECRET | Yes | Separate random bearer secret for /check/now |
-| TIMEZONE | No | Defaults to Europe/Moscow |
-| CRON_SCHEDULE | No | Defaults to 0 9 * * * |
-| ENABLE_CRON | No | Defaults to false; set true only after the manual handoff is accepted |
-| PERSISTENT_DATA_DIR | Yes | Persistent volume root, `/data` |
-| PENDING_FILE | Yes | Must be inside PERSISTENT_DATA_DIR, e.g. `/data/pending.json` |
-| PORT | No | Defaults to 3000 |
-| EMAIL_ENABLED | No | Must remain `false`: no email without documented consent and a lawful basis |
+| Переменная | Значение |
+|---|---|
+| `TELEGRAM_BOT_TOKEN` | Токен **отдельного** бота Content Autopilot |
+| `TELEGRAM_CHAT_ID` | Личный private chat владельца (положительный числовой ID) |
+| `TELEGRAM_APPROVER_ID` | Telegram user ID владельца (числовой) |
+| `INTERNAL_API_SECRET` | Отдельный случайный bearer-секрет для ручных API |
+| `PERSISTENT_DATA_DIR` | `/data` |
+| `PENDING_FILE` | `/data/pending.json` (внутри `PERSISTENT_DATA_DIR`) |
+| `TELEGRAM_WEBHOOK_SECRET` | Случайный секрет заголовка Telegram (обязателен в webhook-режиме; не нужен в polling) |
 
-No VK or Telegram channel token is needed here. SMMplanner owns the
-social-channel connections and publication schedule.
+Для Mode B дополнительно: `ENABLE_AUTOPOST=true`, `AUTOPOST_DRY_RUN=true` (сначала), `AUTOPOST_REQUIRE_APPROVAL=true`, `AUTOPOST_PLAN_FILE=/data/content-plan.json`, `AUTOPOST_MEDIA_DIR=/data/media`, `AUTOPOST_LOG=/data/autopost-log.jsonl`, `TELEGRAM_CHANNEL_ID`, `VK_TOKEN`, `VK_GROUP_ID`, для фото VK — `VK_USER_TOKEN`.
 
-## Build and run
+Не задавать в production тестовые `TELEGRAM_API_BASE`, `VK_API_BASE`, `POSTS_FILE` — они нужны только для фейковых E2E.
 
-From the repository root:
+## 3. Сборка и запуск
 
 ```sh
+# из корня репозитория
 docker build -t taina-content-autopilot .
+# или
+docker compose -f docker-compose.example.yml up -d --build
+```
+
+`docker-compose.example.yml` — шаблон: один сервис `smm`, volume `smm-data:/data`, `env_file: ./content-autopilot/.env`, healthcheck, `deploy.replicas: 1`. Значения — заглушки; перед запуском заменить домен/пути/секреты. Caddy — отдельно (см. `content-autopilot/Caddyfile.example`), либо существующий Caddy на хосте; в примере compose порт приложения опубликован только на `127.0.0.1:3000`.
+
+Ручной запуск без compose:
+
+```sh
 docker run -d --name smm \
-  --env-file /opt/taina/secrets/smm.env \
+  --env-file content-autopilot/.env \
   -v smm-data:/data \
-  -p 3000:3000 \
+  -p 127.0.0.1:3000:3000 \
+  --restart unless-stopped \
   taina-content-autopilot
 ```
 
-In the TAINA compose setup the service is part of the shared stack; see
-`infra/docker-compose.example.yml`.
+## 4. Проверка перед webhook/публикациями
 
-For unit tests:
+1. `docker compose ps` — один контейнер `smm`, статус healthy.
+2. `curl -fsS http://127.0.0.1:3000/health` → 200.
+3. `curl -fsS http://127.0.0.1:3000/ready` → 200; проверить:
+   - `storageWritable: true`, `persistentStorageDirectoryConfigured: true`,
+   - `singleInstanceRequired: true`,
+   - `telegramMode: "webhook"` (или `polling`),
+   - при `ENABLE_AUTOPOST=true`: `autopost.enabled: true`, `autopost.storageOk: true`, `autopost.planOk: true`, `autopost.logWritable: true`, `autopost.mediaDirOk: true`.
+4. `docker exec smm node scripts/network-check.js` — Telegram/VK доступны из контейнера. Если Telegram недоступен — не регистрировать webhook и не включать публикации; разобраться с сетью/proxy.
+5. Проверить, что том смонтирован (`docker inspect -f '{{json .Mounts}}' smm`), а `/data` не пустой после первого запуска (появятся lock, pending при handoff).
+6. Проверить, что запущен ровно один экземпляр: `docker compose ps`; второй контейнер с тем же volume не стартует (single-instance lock).
 
-```sh
-cd content-autopilot
-npm ci
-npm test
-```
+## 5. Telegram: webhook или polling
 
-No social-channel publication, production webhook registration, or real
-external integration test is performed by a code merge alone.
-
-## Preflight before webhook registration
-
-1. Build and start the application on the host.
-2. Confirm `GET /health` returns HTTP 200 over HTTPS.
-3. Confirm `GET /ready` returns HTTP 200 with `storageWritable: true` and
-   `persistentStorageDirectoryConfigured: true`. Readiness rejects a
-   `PENDING_FILE` outside `PERSISTENT_DATA_DIR` with HTTP 503.
-4. Check that the service has exactly one running instance and the `/data`
-   volume is mounted.
-5. Write the public HTTPS URL down privately. Do not send it together with
-   secrets.
-
-## Configure Telegram webhook
-
-Only after /health and /ready pass, set the webhook from a trusted terminal.
-Keep the bot token out of shell history where possible; never share a URL
-containing it.
+**Webhook (по умолчанию).** Регистрировать только после `/health`, `/ready`, сетевой проверки и отдельного согласования владельца. Код сам webhook не регистрирует.
 
 ```bash
 curl -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
   -d "url=https://YOUR-PUBLIC-APP-URL/telegram/webhook" \
   -d "secret_token=$TELEGRAM_WEBHOOK_SECRET"
+curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getWebhookInfo"
 ```
 
-Check that the response contains `"ok": true`, then inspect Telegram's
-`getWebhookInfo`. Do not put the bot token in screenshots, logs, tickets or
-chat.
+Проверить `"ok": true`, `url`, отсутствие ошибок; токен не светить в истории/скриншотах. Не использовать один webhook для двух сервисов.
 
-## Safe pilot sequence
+**Polling (если входящий webhook недоступен).** `TELEGRAM_POLLING=true`. Маршрут `/telegram/webhook` отвечает 409. Polling не удаляет активный webhook: если `getWebhookInfo` показывает URL, polling не стартует. Удаление — только при явном `TELEGRAM_POLLING_ALLOW_DELETE_WEBHOOK=true` после согласования. Не включать polling и webhook одновременно.
 
-1. Connect the TAINA Telegram channel and VK community to SMMplanner in its own
-   account.
-2. Let the service send one calendar draft to the owner's private Telegram chat.
-3. Confirm the displayed text and date.
-4. Approve the draft and confirm that a separate copy-ready message arrives in
-   the owner's private chat.
-5. Copy the approved text into SMMplanner, select the Telegram and VK
-   destinations, set the publication time, and verify the scheduled item in its
-   calendar.
-6. Run a separate cancellation test and confirm that nothing is handed off to
-   SMMplanner.
+## 6. Безопасный пилот Mode A (handoff)
 
-**SMMplanner is the only publishing scheduler.** This service does not publish
-directly to VK or Telegram channels and does not automate SMMplanner login.
+1. `ENABLE_CRON=false`, `ENABLE_AUTOPOST=false`. Запустить сервис, проверить `/health`, `/ready`.
+2. Вручную: `POST /check/now` с `Authorization: Bearer $INTERNAL_API_SECRET` (публикация на сегодня по календарю `data/posts.json`).
+3. Убедиться, что в личный Telegram пришёл черновик с кнопками; проверить текст/дату.
+4. Нажать «Согласовать для SMMplanner»: кнопка отвечает сразу, приходит отдельное copy-ready сообщение; исходный черновик меняет статус.
+5. Скопировать текст в SMMplanner, выбрать площадки и время, проверить календарь SMMplanner вручную. Сервис ничего не публикует.
+6. Проверить отмену: отдельный черновик → «Отменить» → статус `cancelled`, copy-ready не приходит.
+7. Проверить повторное нажатие/рестарт: второй handoff не приходит; состояние сохраняется.
+8. Только после этого при необходимости включить `ENABLE_CRON=true` и согласовать расписание.
 
-## Ambiguous delivery and manual review
+## 7. Безопасный пилот Mode B (autoposter)
 
-Before each Telegram side effect, the service persists an intent state such as
-`creating_draft` or `handoff_dispatching`. If the process restarts or Telegram
-times out during a send, the state becomes `needs_review`; the service does not
-automatically resend. Inspect the private Telegram chat before any manual
-recovery. Do not clear `/data/pending.json` or retry an uncertain send until
-its outcome is known.
+1. Сначала `ENABLE_AUTOPOST=true`, `AUTOPOST_DRY_RUN=true`, `AUTOPOST_REQUIRE_APPROVAL=true`. `/ready` должен быть 200. Dry-run не вызывает сеть и не меняет статусы; проверить `/autopost/log` (dry_run) и `/autopost/status`.
+2. Подготовить `/data/content-plan.json` (формат — README) и медиа в `/data/media`; `publishAt` — с часовым поясом; статус `approved`.
+3. Перезапустить/дождаться; `POST /autopost/run` с Bearer; проверить, что в личный Telegram пришло превью с кнопками, а в канал ничего не ушло.
+4. Убедиться, что при нажатии «Опубликовать»:
+   - кнопка отвечает сразу,
+   - публикация идёт один раз,
+   - превью обновляется,
+   - `operationId` и результаты видны в `content-plan.json`/`/autopost/log`.
+5. Проверить отмену, повторное нажатие, частичную ошибку (например, VK недоступен) и рестарт. При `publishing`/`needs_review` — только ручной разбор: `node scripts/resolve-autopost.js status|resolve ... --note`.
+6. Только после проверки — `AUTOPOST_DRY_RUN=false`; реальные публикации — с отдельного разрешения владельца. Не включать реальную публикацию автоматически при деплое.
+7. VK-фото: `VK_USER_TOKEN` обязателен для загрузки фото. Без него пост с медиа выходит текстом с `mediaSkipped`/`partial: true`; это видно в статусе и логе.
 
-## Rollback and state recovery
+## 8. Backup / restore
 
-Use these steps only for a separately approved sandbox. A production rollout
-requires a separate owner decision.
+- Бэкап: `content-autopilot/scripts/backup-data.sh` (том `content-autopilot_smm-data` по умолчанию; переопределить `SMM_VOLUME`). Архив содержит `pending.json`, `content-plan.json`, `autopost-log.jsonl`, медиа. Секреты в бэкап не входят.
+- Расписание: cron на хосте, например ежедневно 03:30; хранить 14 дней; внешняя копия — по возможности (rclone/другой хост).
+- Восстановление: `scripts/restore-data.sh <архив.tar.gz>` — требует подтверждения `RESTORE`, предварительно делает safety-бэкап текущего тома. **Остановить сервис, оставить ровно один экземпляр после восстановления.**
+- После восстановления: `/health`, `/ready`; проверить `pending.json` (нет `creating_draft`/`handoff_dispatching` без `needs_review`), `content-plan.json` (нет `publishing` без `needs_review`), лог. Не удалять `needs_review` и не повторять публикацию автоматически.
+- `needs_review` в handoff: `node scripts/resolve-pending.js status|resolve --decision=... --note=...`. В autoposter: `node scripts/resolve-autopost.js status|resolve ... --decision=published|failed|cancelled --note=...` (только после ручной проверки каналов; retry запрещён).
 
-1. Record the deployed image/revision and the time of the issue. Stop the app
-   so the cron cannot start another draft. Do not remove the persistent volume.
-2. Preserve a copy of `/data/pending.json` using the hosting platform's backup
-   method. Do not edit the file by hand.
-3. Check the owner's private Telegram chat for every operation that was sending
-   when the app stopped. Treat `creating_draft`, `handoff_dispatching` and
-   `topic_reminder_dispatching` as ambiguous until the chat confirms the
-   outcome.
-4. If the image is faulty, restore the last known-good image while keeping the
-   same volume. Do not restore an older state file over newer state without
-   reviewing lost updates and duplicate-send risk.
-5. Start exactly one instance. Confirm `/health` and `/ready` return 200 with
-   `storageWritable: true`.
-6. If the state file is missing or invalid, stop the app and preserve the
-   damaged copy for diagnosis.
-7. Record the restored revision, backup timestamp, health result and any
-   `needs_review` records.
+## 9. Rollback
 
-Never delete the only copy of pending state, clear `needs_review` to force a
-send, or change a production webhook as part of this procedure.
+1. Зафиксировать revision/время проблемы; остановить сервис (docker compose stop), чтобы cron/интервал не начали новую операцию. Не удалять volume.
+2. Сделать копию `/data` (backup-скрипт или snapshot).
+3. Проверить Telegram/VK вручную для всех операций в `creating_draft`/`handoff_dispatching`/`publishing`/`needs_review`.
+4. Откатить образ на предыдущий проверенный; volume оставить. Не восстанавливать старый state поверх более нового без анализа потерянных обновлений и риска дублей.
+5. Запустить ровно один экземпляр; проверить `/health`, `/ready`, лог.
+6. Если state повреждён — остановить, сохранить повреждённую копию для диагностики; не создавать пустой план и не публиковать «наугад».
+7. Записать восстановленный revision, время бэкапа, результат health и список `needs_review`.
+
+## 10. Текущее состояние сервера и что осталось владельцу
+
+- Сервер TAINA (UFO) развёрнут 10.12; на 10.12: n8n и SMM-контейнеры запущены, `/health` 200, `/ready` 503 (не хватало Telegram-env), cron SMM выключен, порты только localhost. С 19.12 SSH из среды агента не отвечает (timeout), поэтому актуальное состояние не подтверждено.
+- В рамках этой работы **не выполнялись**: подключение к серверу, изменение `/opt/taina`, регистрация webhook, реальные публикации, перезапуск production-контейнера.
+- Владельцу/оператору нужно:
+  1. Открыть/проверить SSH-доступ к серверу и состояние контейнеров.
+  2. Создать отдельного Telegram-бота, получить токен; заполнить env на сервере (не в Git).
+  3. Настроить HTTPS-домен/Caddy и persistent volume; проверить `npm run network-check` на сервере.
+  4. Собрать образ, запустить один экземпляр, проверить `/health` и `/ready`.
+  5. После отдельного согласования — зарегистрировать webhook (или включить polling с явным разрешением на удаление webhook, если он есть).
+  6. Для Mode B: решить, нужен ли он; проверить dry-run; при необходимости выдать VK-токены; реальные публикации — с отдельного разрешения.
+  7. Настроить backup/cron и проверить восстановление на тестовом volume.
+- CI (GitHub Actions) проверяет unit/smoke/e2e, audit, syntax, Docker build и smoke контейнера; **CI не доказывает production-работу** и не заменяет проверку реальных Telegram/VK на сервере.

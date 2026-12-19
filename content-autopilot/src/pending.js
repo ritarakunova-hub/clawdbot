@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { writeJsonAtomic } = require('./atomic-write');
 
 const PENDING_PATH = process.env.PENDING_FILE || path.join(__dirname, '..', 'data', 'pending.json');
 const TEMP_PATH = PENDING_PATH + '.tmp';
@@ -23,9 +24,7 @@ function loadPending() {
 }
 
 function savePending(pending) {
-  fs.mkdirSync(path.dirname(PENDING_PATH), { recursive: true });
-  fs.writeFileSync(TEMP_PATH, JSON.stringify(pending, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  fs.renameSync(TEMP_PATH, PENDING_PATH);
+  writeJsonAtomic(PENDING_PATH, pending);
 }
 
 function clearPending() {
