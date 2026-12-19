@@ -137,7 +137,7 @@ Telegram (личный чат владельца)
 - `node test/e2e.js` — 10 HTTP-level сценариев с локальными фейковыми Telegram/VK: handoff + отмена, **3 последовательных цикла** автопоста (preview → approve → Telegram+VK → no duplicate → restart), отмена, частичная ошибка, падение+рестарт, polling, отказ polling при активном webhook.
 - `npm audit --audit-level=moderate` — 0 уязвимостей.
 - `node --check` — все JS-файлы.
-- CI: `.github/workflows/content-autopilot.yml` — unit/smoke/E2E, audit, syntax, Docker build и smoke контейнера (GitHub Actions). Локальный Docker в среде агента отсутствует; Docker-проверка выполняется в CI.
+- CI: `.github/workflows/content-autopilot.yml` — unit/smoke/E2E, audit, syntax, Docker build и smoke контейнера (GitHub Actions). PR #34: [run 50502691677](https://github.com/ritarakunova-hub/clawdbot/actions/runs/50502691677) — success (включая compose config, Docker build и smoke контейнера). Локальный Docker в среде агента отсутствует; Docker-проверка выполнена в CI.
 
 **Честные ограничения тестирования:**
 
@@ -149,7 +149,7 @@ Telegram (личный чат владельца)
 ## 10. PR и изменения
 
 - **PR #10** (handoff fail-closed, strict approvals) — проверен, влит в default; его поведение сохранено и покрыто тестами.
-- **PR #15** (persistent storage readiness) — проверен: изменение `PERSISTENT_DATA_DIR` в required settings + регрессионный тест; CI PR #15 проходил 02.12; в default изменение не попало (PR был draft поверх уже влитой ветки PR #10). Изменение включено в итоговый PR и покрыто тестами; PR #15 закрыт как superseded с объяснением.
+- **PR #15** (persistent storage readiness) — проверен: изменение `PERSISTENT_DATA_DIR` в required settings + регрессионный тест; CI PR #15 проходил 02.12; в default изменение не попало (PR был draft поверх уже влитой ветки PR #10). Изменение включено в итоговый PR #34 и покрыто тестами; PR #15 [закрыт как superseded](https://github.com/ritarakunova-hub/clawdbot/pull/15) с объяснением (комментарий от 19.12.2026).
 - **PR #27–32** (autoposter, частичный успех, VK-фото, approval, polling) — проверены; поведение сохранено, исправлены найденные дыры.
 - **Итоговый PR:** [#34](https://github.com/ritarakunova-hub/clawdbot/pull/34); коммиты включают код, тесты, CI, Docker Compose, документацию и этот кейс.
 
