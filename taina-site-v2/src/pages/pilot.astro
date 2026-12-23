@@ -1,0 +1,187 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Section from '@/components/Section.astro';
+import Container from '@/components/Container.astro';
+import Button from '@/components/Button.astro';
+
+const telegram = 'https://t.me/RitaRakunova?text=' + encodeURIComponent('Добрый день! Хочу пилот Knowledge Map.');
+
+const included = [
+  'Встреча 90 минут: разбираем 1–3 процесса и источники знаний.',
+  'Карта в Knowledge Map: процессы, источники, документы, пробелы, ответственные.',
+  'Проверка связей и статусов вместе с вами.',
+  'Отчёт на 3–5 страниц: что нашли, что критично, три первых действия.',
+  'Две недели на вопросы по карте в Telegram.',
+];
+
+const excluded = [
+  'Облака, аккаунтов и командной синхронизации: данные хранятся в браузере на вашем устройстве.',
+  'Интеграций и AI-поиска — это следующий этап.',
+  'Работы с реальными персональными данными: только обезличенные материалы.',
+];
+
+const clientNeeds = [
+  '3–5 документов или ссылок на места хранения.',
+  'Один человек, который отвечает на вопросы по процессу.',
+  '2 часа времени на встречу и проверку карты.',
+  'Свой ноутбук: данные не уходят на сервер.',
+];
+---
+
+<Layout
+  title="Пилот Knowledge Map — 9 900 ₽ · TAINA"
+  description="Пилот Knowledge Map: встреча 90 минут, карта процессов и знаний, отчёт на 3–5 страниц и две недели вопросов. 9 900 ₽."
+>
+  <Section id="pilot" label="Пилот Knowledge Map">
+    <Container>
+      <div class="intro">
+        <p class="eyebrow" data-reveal>Пилот · 9 900 ₽</p>
+        <h1 data-reveal>Карта знаний и процессов — за одну встречу и пять дней</h1>
+        <p class="lede" data-reveal>
+          Для компаний 10–50 человек, где знания живут в файлах и головах, а перед
+          автоматизацией нужно понять, что чинить первым.
+        </p>
+        <div class="actions" data-reveal>
+          <Button href={telegram}>Обсудить пилот</Button>
+          <Button href="https://ritarakunova-hub.github.io/taina-knowledge-map/" variant="outline">
+            Открыть демо
+          </Button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <article data-reveal>
+          <h2>Что входит</h2>
+          <ul>{included.map((item) => <li>{item}</li>)}</ul>
+        </article>
+        <article data-reveal>
+          <h2>Чего нет</h2>
+          <ul>{excluded.map((item) => <li>{item}</li>)}</ul>
+        </article>
+      </div>
+
+      <div class="grid">
+        <article data-reveal>
+          <h2>Что нужно от вас</h2>
+          <ul>{clientNeeds.map((item) => <li>{item}</li>)}</ul>
+        </article>
+        <article data-reveal>
+          <h2>Сроки и цена</h2>
+          <p>
+            Старт — в течение 3 рабочих дней после оплаты. Карта и отчёт — за 5 рабочих дней.
+          </p>
+          <p class="price">9 900 ₽</p>
+          <p class="fine">
+            Это ручная работа: встреча, заполнение карты, проверка и отчёт. Дешевле внедрения
+            и даёт артефакт, с которым можно идти к автоматизации.
+          </p>
+        </article>
+      </div>
+
+      <div class="note" data-reveal>
+        <h2>Границы, о которых говорим заранее</h2>
+        <ul>
+          <li>Это не внедрение и не настройка систем.</li>
+          <li>Продукт локальный: при смене устройства карту переносят через JSON/CSV.</li>
+          <li>Оценки качественные, без замера времени по системам.</li>
+        </ul>
+      </div>
+    </Container>
+  </Section>
+</Layout>
+
+<style>
+  .intro {
+    max-width: 820px;
+    margin-inline: auto;
+  }
+
+  .eyebrow {
+    color: var(--color-gold);
+    font-size: var(--text-sm);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin-top: var(--space-3);
+    font-size: var(--text-2xl);
+    line-height: 1.05;
+    max-width: 20ch;
+  }
+
+  .lede {
+    margin-top: var(--space-4);
+    color: var(--color-sand);
+    font-size: var(--text-lg);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+
+  .grid {
+    margin-top: var(--space-6);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+    max-width: 980px;
+    margin-inline: auto;
+  }
+
+  article,
+  .note {
+    border: 1px solid var(--color-line);
+    padding: var(--space-5);
+  }
+
+  h2 {
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    color: var(--color-ivory);
+  }
+
+  ul {
+    margin-top: var(--space-3);
+    padding-left: 1.1em;
+    display: grid;
+    gap: var(--space-2);
+    color: var(--color-sand);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  p {
+    margin-top: var(--space-3);
+    color: var(--color-sand);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  .price {
+    margin-top: var(--space-4);
+    font-family: var(--font-serif);
+    font-size: var(--text-2xl);
+    color: var(--color-gold);
+  }
+
+  .fine {
+    color: color-mix(in srgb, var(--color-sand) 80%, transparent);
+  }
+
+  .note {
+    margin-top: var(--space-6);
+    max-width: 980px;
+    margin-inline: auto;
+  }
+
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
